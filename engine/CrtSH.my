@@ -10,10 +10,9 @@
 #-------------------------------------------------------------#
 
 CERTSH(){
-local URL_CERTSH="https://crt.sh\?q\="
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Certsh${RESET}${DPADDING}\t\t[${GREEN} ✔ ${RESET}]"
-    #curl -s https://crt.sh\?q\=%.${DOMAIN} | awk -v pattern="<TD>.*${DOMAIN}" '$0 ~ pattern {gsub("<[^>]*>","");gsub(//,""); print}' | sort -u | sed 's/    //' > ${OUT_CRTSH}
-    # Fixing
-     curl -s https://crt.sh/?q\=%.${DOMAIN}\&output\=json | jq -r '.[].name_value' | sed 's/\*\.//g' | sort -u >  ${OUT_CRTSH}
-
+local URL_CERTSH="https://crt.sh/?q=%25."
+local RESP=$(mktemp)
+  FETCH_JSON "Certsh" "${RESP}" "${URL_CERTSH}${DOMAIN}&output=json"
+    jq --raw-output '.[]?.name_value? // empty' "${RESP}" | sed 's/\*\.//g' | sort -u > ${OUT_CRTSH}
+  rm -f "${RESP}"
 }

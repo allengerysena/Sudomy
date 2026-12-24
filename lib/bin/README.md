@@ -11,6 +11,5 @@ All tools will be in / usr / local / bin if you don't have any tools
 - cf-check = v1.0.0
 - gobuster = v3.0.1
 - webanalyze = v0.3.1
-- gowitness = v1.3.3
 - unfurl = v0.2.0
 - subjack = v2.1

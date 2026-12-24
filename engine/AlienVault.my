@@ -11,7 +11,9 @@
 
 ALIENVAULT(){
 local URL_AlienVault="https://otx.alienvault.com/api/v1/indicators/domain"
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}AlienVault${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
+local RESP=$(mktemp)
+  FETCH_JSON "AlienVault" "${RESP}" "${URL_AlienVault}/${DOMAIN}/passive_dns"
   # Extract Subdomain
-	curl -s "${URL_AlienVault}/${DOMAIN}/passive_dns" | jq --raw-output '.passive_dns[]?.hostname' | sort -u > ${OUT_ALIENVAULT}
+    jq --raw-output '.passive_dns[]?.hostname' "${RESP}" | sort -u > ${OUT_ALIENVAULT}
+  rm -f "${RESP}"
 }

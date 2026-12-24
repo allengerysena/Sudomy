@@ -68,7 +68,7 @@ goHelp() {
   echo -e "${BOLD}Example${RESET}: ${APPNAME} ${BOLD}-d ${RESET}example.com${PADDING} "
   echo -e "${PADDING}${PADDING}${PADDING}${PADDING} ${APPNAME} ${BOLD}-s${RESET} Shodan,VirusTotal ${BOLD}-d ${RESET}example.com"
   echo -e "\n${BOLD}Best Argument:${RESET}"
-  echo -e "${PADDING}${RESET}sudomy -d domain.com -dP -eP -rS -cF -pS -tO -gW --httpx --dnsx  -aI webanalyze --slack -sS\n"
+  echo -e "${PADDING}${RESET}sudomy -d domain.com -dP -eP -rS -cF -pS -tO -gW --httpx --dnsx  -aI webanalyze --slack\n"
   echo -e "\n${BOLD}Optional Arguments:${RESET}"
   echo -e "${PADDING}${BOLD}-a, ${RESET} --all${DPADDING} Running all Enumeration, no nmap & gobuster "
   echo -e "${PADDING}${BOLD}-b, ${RESET} --bruteforce\t Bruteforce Subdomain Using Gobuster (Wordlist: ALL Top SecList DNS) "
@@ -86,7 +86,6 @@ goHelp() {
   echo -e "${PADDING}${BOLD}-rS,${RESET} --resolver\t Convert domain lists to resolved IP lists without duplicates"
   echo -e "${PADDING}${BOLD}-sC,${RESET} --status-code\t Get status codes, response from domain list"
   echo -e "${PADDING}${BOLD}-nT,${RESET} --nmap-top\t Port scanning with top-ports using nmap from domain list"
-  echo -e "${PADDING}${BOLD}-sS,${RESET} --screenshot\t Screenshots a list of website (default: gowitness)"
   echo -e "${PADDING}${BOLD}-nP,${RESET} --no-passive\t Do not perform passive subdomain enumeration "
   echo -e "${PADDING}${BOLD}-gW,${RESET} --gwordlist\t Generate wordlist based on collecting url resources (Passive) "
   echo -e "${PADDING}${BOLD}    ${RESET} --httpx${DPADDING} Perform httpx multiple probers using retryablehttp "
@@ -218,16 +217,6 @@ while [[ "${#}" -gt 0 ]]; do
     ;;
 
   \
-    "-ss" | "--screenshot")
-    PLUGIN_DOMAIN_SCREENSHOTS=true
-    LIST_SCREENSHOT=${2}
-    # PLUGIN_AQUATONE=true
-    PLUGIN_GOWITNESS=true
-    shift
-    shift
-    ;;
-
-  \
     "-b" | "--bruteforce")
     PLUGIN_GOBUSTER=true
     shift
@@ -286,7 +275,6 @@ while [[ "${#}" -gt 0 ]]; do
 
   \
     "-a" | "--all")
-    PLUGIN_DOMAIN_SCREENSHOTS=true
     PLUGIN_TAKEOVER=true
     PLUGIN_STATUS_CODE=true
     PLUGIN_RESOLV_SD=true
@@ -346,15 +334,15 @@ ARG_PARS_LIST() {
   echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Parsing & Sorting list Domain "
   echo -e "---------------------------------------------\n"
   DATE_LOG=$(date +%m-%d-%Y)
-  [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}" ]] &&
-    mkdir -p "${OUT}/${DATE_LOG}/${DOMAIN}" || true
-  sed 's/\*\.//g' ${OUT}/*.log | grep -e "${DOMAIN}" | sort -u >${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN}
+  [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}" ]] &&
+    mkdir -p "${OUT}/${DOMAIN}/${DATE_LOG}" || true
+  sed 's/\*\.//g' ${OUT}/*.log | grep -e "${DOMAIN}" | sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}
   rm -r ${OUT}/*.log >/dev/null 2>&1 ##REMOVE LOG
 
-  if [[ -f ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} ]]; then
-    COUNT=$(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} | wc -l)
+  if [[ -f ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} ]]; then
+    COUNT=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | wc -l)
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Total ${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]\n"
-    cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} |
+    cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} |
       while read VERBOSE; do
         echo -e ${YELLOW}"\t - ${RESET}$VERBOSE"
       done
@@ -368,6 +356,7 @@ ARG_PARS_LIST() {
 
 # source ${Engine_Entrust} //  (not accessible) anymore
 
+source lib/fetch_json.sh
 source ${Engine_Shodan}
 source ${Engine_VirusTotal}
 source ${Engine_Censys}
@@ -405,11 +394,15 @@ command -v ${_HTTPROBE} >/dev/null 2>&1 || {
   echo -e "${BOLD}${PADDING}${PADDING}- ${YELLOW}Warning: ${RESET}require ${RED}${_HTTPROBE}${RESET} but it's is not installed.${GREEN}Trying to setup${RESET} pkg_${_HTTPROBE} " >&2
   cp -r ${PKG_HTTPROBE} /usr/local/bin/
 }
-# pkg httpx, checking in local system and if not have try  setup pkg to local system /usr/local/bin
-command -v ${_HTTPX} >/dev/null 2>&1 || {
-  echo -e "${BOLD}${PADDING}${PADDING}- ${YELLOW}Warning: ${RESET}require ${RED}${_HTTPX}${RESET} but it's is not installed.${GREEN}Trying to setup${RESET} pkg_${_HTTPX} " >&2
-  cp -r ${PKG_HTTPX} /usr/local/bin/
-}
+# pkg httpx, "httpx" is also the name of the CLI of the Python HTTPX library, so
+# use the first httpx in PATH that is really the ProjectDiscovery one
+_HTTPX=""
+while read -r _bin; do
+  if "${_bin}" -version </dev/null 2>&1 | grep -q "Current Version"; then
+    _HTTPX="${_bin}"
+    break
+  fi
+done < <(type -aP httpx)
 # pkg dnsx, checking in local system and if not have try setup pkg to local system /usr/local/bin
 command -v ${_DNSX} >/dev/null 2>&1 || {
   echo -e "${BOLD}${PADDING}${PADDING}- ${YELLOW}Warning: ${RESET}require ${RED}${_DNSX}${RESET} but it's is not installed.${GREEN}Trying to setup${RESET} pkg_${_HTTPX} " >&2
@@ -434,12 +427,6 @@ command -v ${_CFCHECK} >/dev/null 2>&1 || {
   cp -r ${PKG_CFCHECK} /usr/local/bin/
 }
 
-# pkg gowitness, checking in local system and if not have try setup pkg to local system /usr/local/bin
-command -v ${_GOWITNESS} >/dev/null 2>&1 || {
-  echo -e "${BOLD}${PADDING}${PADDING}- ${YELLOW}Warning: ${RESET}require ${RED}${_GOWITNESS}${RESET} but it's is not installed.${GREEN}Trying to setup${RESET} pkg_${_GOWITNESS} " >&2
-  cp -r ${PKG_GOWITNESS} /usr/local/bin/
-}
-
 # pkg unfurl, checking in local system and if not have try setup pkg to local system /usr/local/bin
 command -v ${_UNFURL} >/dev/null 2>&1 || {
   echo -e "${BOLD}${PADDING}${PADDING}- ${YELLOW}Warning: ${RESET}require ${RED}${_UNFURL}${RESET} but it's is not installed.${GREEN}Trying to setup${RESET} pkg_${_UNFURL} " >&2
@@ -450,12 +437,6 @@ command -v ${_UNFURL} >/dev/null 2>&1 || {
 command -v ${_SUBJACK} >/dev/null 2>&1 || {
   echo -e "${BOLD}${PADDING}${PADDING}- ${YELLOW}Warning: ${RESET}require ${RED}${_SUBJACK}${RESET} but it's is not installed.${GREEN}Trying to setup${RESET} pkg_${_SUBJACK} " >&2
   cp -r ${PKG_SUBJACK} /usr/local/bin/
-}
-
-# pkg aquatone, checking in local system and if not have try setup pkg to local system /usr/local/bin
-command -v ${_AQUATONE} >/dev/null 2>&1 || {
-  echo -e "${BOLD}${PADDING}${PADDING}- ${YELLOW}Warning: ${RESET}require ${RED}${_AQUATONE}${RESET} but it's is not installed.${GREEN}Trying to setup${RESET} pkg_${_AQUATONE} " >&2
-  cp -r ${PKG_AQUATONE} /usr/local/bin/
 }
 
 echo -e "\n${BOLD}[${LBLUE}*${RESET}${BOLD}]${RESET} Load target domain: ${LGREEN}${DOMAIN}${RESET}  "
@@ -1090,7 +1071,7 @@ fi
 # Here we can further narrow the targeting port for checking in port scanning
 
 if [[ ${PLUGIN_DB_PORT} == true ]]; then
-  ## Cleaning Log Files ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_NMAP_HOSTS}
+  ## Cleaning Log Files ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS}
   source ${APP_DBPORT}
   exec_dbport
 fi
@@ -1138,22 +1119,6 @@ if [[ ${APPS_IDENTIFIER} == true ]]; then
       exec_webanalyze
     }
   fi
-fi
-
-# Screenshots a list of website
-
-# Run argument -sS / --screenshot ( -sS gowitness / -sS aquatone )
-# Default screenshots using gowitness. Uncomment aquatone to use instead.
-# ToDo: default to gowitness, make aquatone optional. 
-# ToDo: Rewrite entire project in Golang...
-
-if [[ ${PLUGIN_DOMAIN_SCREENSHOTS} == true ]]; then
-  source ${APP_GOWITNESS}
-  exec_gowitness
-
-  # source ${APP_AQUATONE}
-  # exec_aquatone
-
 fi
 
 # WebSocket Connection Check
@@ -1224,148 +1189,142 @@ if [[ ${REPORTS} == 1 ]]; then
   echo -e "---------------------------------------------\n"
   ## Copy template to file log foler
   #echo -e "\n${BOLD}[${LBLUE}*${RESET}${BOLD}]${RESET} Make template for reports ${LGREEN}${DOMAIN}${RESET}  "
-  #echo -e "${BOLD}${PADDING}${PADDING}-${RESET}${BOLD}${RESET} ${LGREEN}Copy template:  output/${DATE_LOG}/${DOMAIN}/reports${RESET}"
+  #echo -e "${BOLD}${PADDING}${PADDING}-${RESET}${BOLD}${RESET} ${LGREEN}Copy template:  output/${DOMAIN}/${DATE_LOG}/reports${RESET}"
   echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Make template for reports"
-  cp -R ${TEMPLATE_REPORT} ${OUT}/${DATE_LOG}/${DOMAIN}/
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DATE_LOG}/${DOMAIN}/reports ${RESET} "
+  cp -R ${TEMPLATE_REPORT} ${OUT}/${DOMAIN}/${DATE_LOG}/
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/reports ${RESET} "
 
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_IP_RESOLVER}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}" ]]; then
 
     COUNT_TOTAL_RESOLVER=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/resolver2.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/resolver2.html
   else
-    COUNT_TOTAL_RESOLVER=$(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_IP_RESOLVER} | wc -l)
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_IP_RESOLVER})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/resolver2.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/resolver2.html
+    COUNT_TOTAL_RESOLVER=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} | wc -l)
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/resolver2.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/resolver2.html
   fi
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_SUBDOMAIN_REV_ALL}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_SUBDOMAIN_REV_ALL}" ]]; then
     COUNT_TOTAL_RESOLVER2=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/resolver.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/resolver.html
   else
-    COUNT_TOTAL_RESOLVER2=$(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_SUBDOMAIN_REV_ALL} | wc -l)
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_SUBDOMAIN_REV_ALL})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/resolver.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/resolver.html
+    COUNT_TOTAL_RESOLVER2=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_SUBDOMAIN_REV_ALL} | wc -l)
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_SUBDOMAIN_REV_ALL})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/resolver.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/resolver.html
   fi
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}" ]]; then
     COUNT_TOTAL_SUBDOMAINS=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/subdomains.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/subdomains.html
   else
-    COUNT_TOTAL_SUBDOMAINS=$(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} | wc -l)
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/subdomains.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/subdomains.html
+    COUNT_TOTAL_SUBDOMAINS=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | wc -l)
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/subdomains.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/subdomains.html
   fi
 
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTPROBE}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE}" ]]; then
     COUNT_TOTAL_HTTPROBE=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/subdomains.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/subdomains.html
   else
-    COUNT_TOTAL_HTTPROBE=$(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTPROBE} | wc -l)
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTPROBE})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/valid_probe.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/valid_probe.html
+    COUNT_TOTAL_HTTPROBE=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | wc -l)
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/valid_probe.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/valid_probe.html
   fi
 
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_HTTP_CODE}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_HTTP_CODE}" ]]; then
     COUNT_TOTAL_200=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/status_code.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/status_code.html
   else
-    COUNT_TOTAL_200=$(grep -c "200" ${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_HTTP_CODE})
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_HTTP_CODE})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/status_code.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/status_code.html
+    COUNT_TOTAL_200=$(grep -c "200" ${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_HTTP_CODE})
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_HTTP_CODE})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/status_code.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/status_code.html
   fi
 
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/takeover/${RESULT_TAKEOVER}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/takeover/${RESULT_TAKEOVER}" ]]; then
     COUNT_TOTAL_TAKEOVER=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/takeover.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/takeover.html
   else
-    COUNT_TOTAL_TAKEOVER=$(grep -c "Vulnerable" ${OUT}/${DATE_LOG}/${DOMAIN}/takeover/${RESULT_TAKEOVER})
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/takeover/${RESULT_TAKEOVER})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/takeover.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/takeover.html
+    COUNT_TOTAL_TAKEOVER=$(grep -c "Vulnerable" ${OUT}/${DOMAIN}/${DATE_LOG}/takeover/${RESULT_TAKEOVER})
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/takeover/${RESULT_TAKEOVER})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/takeover.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/takeover.html
   fi
 
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_NMAP_HOSTS}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS}" ]]; then
     COUNT_TOTAL_NMAP=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/nmap_tops.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/nmap_tops.html
   else
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_NMAP_HOSTS})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/nmap_tops.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/nmap_tops.html
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/nmap_tops.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/nmap_tops.html
   fi
 
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_PINGSWEEP}" ]]; then
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_PINGSWEEP}" ]]; then
     COUNT_TOTAL_PINGSWEEP=0
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/pingsweep.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/pingsweep.html
   else
-    COUNT_TOTAL_PINGSWEEP=$(grep -c "LIVE" ${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_PINGSWEEP})
-    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_PINGSWEEP})
-    echo ${MAKE_TABLE} >>${OUT}/${DATE_LOG}/${DOMAIN}/report/pingsweep.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/pingsweep.html
+    COUNT_TOTAL_PINGSWEEP=$(grep -c "LIVE" ${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_PINGSWEEP})
+    MAKE_TABLE=$(awk 'BEGIN{print ""} {print "<tr>";for(i=1;i<=NF;i++)print "<td>" $i"</td>";print "</tr>"} END{print ""}' ${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_PINGSWEEP})
+    echo ${MAKE_TABLE} >>${OUT}/${DOMAIN}/${DATE_LOG}/report/pingsweep.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/pingsweep.html
   fi
 
-  if [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_WAPPALYZER}" ]]; then
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/apps_identifier.html
+  if [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_WAPPALYZER}" ]]; then
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/apps_identifier.html
   else
-    MAKE_TABLE=$(awk -F ';' '{print "<tr>\n<td>"$1"</td>\n<td>"$2"</td>\n</tr>"}' ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_WAPPALYZER})
-    echo -e "${MAKE_TABLE}" >>${OUT}/${DATE_LOG}/${DOMAIN}/report/apps_identifier.html
-    _template >>${OUT}/${DATE_LOG}/${DOMAIN}/report/apps_identifier.html
+    MAKE_TABLE=$(awk -F ';' '{print "<tr>\n<td>"$1"</td>\n<td>"$2"</td>\n</tr>"}' ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_WAPPALYZER})
+    echo -e "${MAKE_TABLE}" >>${OUT}/${DOMAIN}/${DATE_LOG}/report/apps_identifier.html
+    _template >>${OUT}/${DOMAIN}/${DATE_LOG}/report/apps_identifier.html
   fi
 
   # INDEX HTML
-  sed -i "s/@TOTAL_SUBDOMAIN@/${COUNT_TOTAL_SUBDOMAINS}/" ${OUT}/${DATE_LOG}/${DOMAIN}/report/index.html
-  sed -i "s/@TOTAL_RESOLVER@/${COUNT_TOTAL_RESOLVER}/" ${OUT}/${DATE_LOG}/${DOMAIN}/report/index.html
-  sed -i "s/@TOTAL_TAKEOVER@/${COUNT_TOTAL_TAKEOVER}/" ${OUT}/${DATE_LOG}/${DOMAIN}/report/index.html
-  sed -i "s/@TOTAL_LIVE_HTTPROBE@/${COUNT_TOTAL_HTTPROBE}/" ${OUT}/${DATE_LOG}/${DOMAIN}/report/index.html
-  sed -i "s/@TOTAL_LIVE_PINGSWEEP@/${COUNT_TOTAL_PINGSWEEP}/ " ${OUT}/${DATE_LOG}/${DOMAIN}/report/index.html
-  sed -i "s/@TOTAL_200@/${COUNT_TOTAL_200}/ " ${OUT}/${DATE_LOG}/${DOMAIN}/report/index.html
+  sed -i "s/@TOTAL_SUBDOMAIN@/${COUNT_TOTAL_SUBDOMAINS}/" ${OUT}/${DOMAIN}/${DATE_LOG}/report/index.html
+  sed -i "s/@TOTAL_RESOLVER@/${COUNT_TOTAL_RESOLVER}/" ${OUT}/${DOMAIN}/${DATE_LOG}/report/index.html
+  sed -i "s/@TOTAL_TAKEOVER@/${COUNT_TOTAL_TAKEOVER}/" ${OUT}/${DOMAIN}/${DATE_LOG}/report/index.html
+  sed -i "s/@TOTAL_LIVE_HTTPROBE@/${COUNT_TOTAL_HTTPROBE}/" ${OUT}/${DOMAIN}/${DATE_LOG}/report/index.html
+  sed -i "s/@TOTAL_LIVE_PINGSWEEP@/${COUNT_TOTAL_PINGSWEEP}/ " ${OUT}/${DOMAIN}/${DATE_LOG}/report/index.html
+  sed -i "s/@TOTAL_200@/${COUNT_TOTAL_200}/ " ${OUT}/${DOMAIN}/${DATE_LOG}/report/index.html
 
-  sed -i "s/@PINGSWEEP_VALUE@/${COUNT_TOTAL_PINGSWEEP}/" ${OUT}/${DATE_LOG}/${DOMAIN}/${CHART2}
-  sed -i "s/@HTTPROBE_VALUE@/${COUNT_TOTAL_HTTPROBE}/" ${OUT}/${DATE_LOG}/${DOMAIN}/${CHART2}
-  sed -i "s/@STATUS_VALUE@/${COUNT_TOTAL_200}/" ${OUT}/${DATE_LOG}/${DOMAIN}/${CHART2}
+  sed -i "s/@PINGSWEEP_VALUE@/${COUNT_TOTAL_PINGSWEEP}/" ${OUT}/${DOMAIN}/${DATE_LOG}/${CHART2}
+  sed -i "s/@HTTPROBE_VALUE@/${COUNT_TOTAL_HTTPROBE}/" ${OUT}/${DOMAIN}/${DATE_LOG}/${CHART2}
+  sed -i "s/@STATUS_VALUE@/${COUNT_TOTAL_200}/" ${OUT}/${DOMAIN}/${DATE_LOG}/${CHART2}
   ## END
   echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Successful Created .. "
 fi
 
 # Remove any color output report files that may contain color codes w/ sed
-for i in $(ls "${OUT}/${DATE_LOG}/${DOMAIN}"); do
+for i in "${OUT}/${DOMAIN}/${DATE_LOG}"/*; do
   if [ -f "$i" ]; then
     sed -i -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2})?)?[mGK]//g" "$i"
   fi
 done
 
 echo -e "---------------------------------------------\n"
-echo -e "If your using the screenshot plugin (gowitness) Remeber to kill the server process when you're done"
-echo -e "ps aux | grep gowitness"
-echo -e "kill -9 <PID>"
-echo -e "---------------------------------------------\n"
-
 
 if [[ $DESTINATION == true ]]; then
   echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Sud⍥my has been sucessfully ${GRENN}completed${RESET}"
   echo -e "---------------------------------------------\n"
   echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Location output: "
-  [[ ! -e "${OUTFILE}/${OUT_NAME}" ]] &&
-    mkdir -p "${OUTFILE}/${OUT_NAME}" || true
-  cp -r ${OUT}/${DATE_LOG}/${DOMAIN} ${OUTFILE}/${OUT_NAME}/
-  rm -r ${OUT}/${DATE_LOG}/
+  mkdir -p "${OUTFILE}/${OUT_NAME}/${DOMAIN}"
+  # Only remove this scan, the domain may have scans from other dates
+  cp -r "${OUT}/${DOMAIN}/${DATE_LOG}" "${OUTFILE}/${OUT_NAME}/${DOMAIN}/" &&
+    rm -r "${OUT}/${DOMAIN}/${DATE_LOG}" &&
+    rmdir --ignore-fail-on-non-empty "${OUT}/${DOMAIN}"
 
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN} ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/report ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/nGraph ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/wordlists ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/screenshots ${RESET} \n\n"
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG} ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/report ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/nGraph ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/wordlists ${RESET} \n\n"
 
 else
   echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Sud⍥my has been sucessfully ${GRENN}completed${RESET}"
   echo -e "---------------------------------------------\n"
   echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Location output:"
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DATE_LOG}/${DOMAIN} ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DATE_LOG}/${DOMAIN}/report ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DATE_LOG}/${DOMAIN}/nGraph ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DATE_LOG}/${DOMAIN}/wordlists ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DATE_LOG}/${DOMAIN}/screenshots ${RESET} \n\n"
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG} ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/report ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/nGraph ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/wordlists ${RESET} \n\n"
 fi

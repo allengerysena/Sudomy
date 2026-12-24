@@ -10,7 +10,9 @@
 #-------------------------------------------------------------#
 
 BUFFEROVER(){
-local URL_BUFFEROVER="dns.bufferover.run/dns?q="
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Bufferover${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-   curl --silent --request GET --url "${URL_BUFFEROVER}.${DOMAIN}&rt=5" | jq --raw-output '.FDNS_A[]' | awk '{print $1}' | sed -e 's/^.*,//g' | sort -u > ${OUT_BUFFEROVER}
+local URL_BUFFEROVER="https://dns.bufferover.run/dns?q="
+local RESP=$(mktemp)
+  FETCH_JSON "Bufferover" "${RESP}" "${URL_BUFFEROVER}.${DOMAIN}&rt=5"
+    jq --raw-output '.FDNS_A[]?' "${RESP}" | awk '{print $1}' | sed -e 's/^.*,//g' | sort -u > ${OUT_BUFFEROVER}
+  rm -f "${RESP}"
 }

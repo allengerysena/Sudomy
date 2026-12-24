@@ -13,9 +13,12 @@ BINARYEDGE(){
 ## Using API Key
 
 local URL_BINARY="https://api.binaryedge.io/v2/query/domains/subdomain/"
+local RESP
   if [[ ! -z "$BINARYEDGE" ]];then
-    echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Binaryedge${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-      MAKEFILE=`curl --silent "${URL_BINARY}${DOMAIN}" -H 'X-Key:'${BINARYEDGE}''| jq --raw-output -r '.events[]?' | sort -u > ${OUT_BINARYEDGE}  `
+    RESP=$(mktemp)
+    FETCH_JSON "Binaryedge" "${RESP}" "${URL_BINARY}${DOMAIN}" -H "X-Key:${BINARYEDGE}"
+      jq --raw-output '.events[]?' "${RESP}" | sort -u > ${OUT_BINARYEDGE}
+    rm -f "${RESP}"
   else
     echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Binaryedge${RESET}${DPADDING}\t[${RED} ✕ ${RESET}]"
   fi

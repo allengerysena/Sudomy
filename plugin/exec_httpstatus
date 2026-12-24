@@ -79,186 +79,186 @@ function exec_httpstatus() {
 	echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET}  Checks status code on port 80 and 443 "
 	echo -e "---------------------------------------------\n"
 
-	## Cleaning Log Files ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE}
-	rm -r ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1 ##Cleaning old results
+	## Cleaning Log Files ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE}
+	rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1 ##Cleaning old results
 
 	for SUB_CODE_CHECK in $(## GET Status Code from list of domains valid working http and https servers.
-		cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTPROBE}
+		cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE}
 	); do
 		RESPONSE=$(curl --write-out %{http_code} --silent --output /dev/null ${SUB_CODE_CHECK})
 
 		if [[ ${RESPONSE} == 000 ]]; then
 			INFO="Not-responding"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${BOLD}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 100 ]]; then ##
 			INFO="Informational:Continue"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LPURPLE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 101 ]]; then
 			INFO="Informational:Switching_Protocols"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LPURPLE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 200 ]]; then
 			INFO="Successful:OK"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${GREEN}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 201 ]]; then
 			INFO="Successful:Created"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${GREEN}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 202 ]]; then
 			INFO="Successful:Accepted"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${GREEN}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 203 ]]; then
 			INFO="Successful:Non-Authoritative"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${GREEN}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 204 ]]; then
 			INFO="Successful:No-Content"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${GREEN}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 205 ]]; then
 			INFO="Successful:Reset-Content"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${GREEN}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 206 ]]; then
 			INFO="Successful:Partial:Content"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${GREEN}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 300 ]]; then
 			INFO="Redirection:Multiple-Choice"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 301 ]]; then
 			INFO="Redirection:Moved-Permanently"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 302 ]]; then
 			INFO="Redirection:Found:Residing"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 303 ]]; then
 			INFO="Redirection:See-Other"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 304 ]]; then
 			INFO="Redirection:Not-Modified"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 305 ]]; then
 			INFO="Redirection:Use-Proxy"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 306 ]]; then
 			INFO="Redirection:Status-notdefined"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 307 ]]; then
 			INFO="Redirection:Temporary-redirect"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${LBLUE}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 400 ]]; then
 			INFO="ClientError:Bad-Request"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 401 ]]; then
 			INFO="ClientError:Unauthorized"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 402 ]]; then
 			INFO="ClientError:Payment-Required"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 403 ]]; then
 			INFO="ClientError:Forbidden"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 404 ]]; then
 			INFO="ClientError:NotFound"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 405 ]]; then
 			INFO="ClientError:Not-Allowed"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 406 ]]; then
 			INFO="ClientError:Not-Accepted"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 407 ]]; then
 			INFO="ClientError:Proxy-Auth-Required"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 408 ]]; then
 			INFO="ClientError:Request-timeout"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 409 ]]; then
 			INFO="ClientError:Conflict"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 410 ]]; then
 			INFO="ClientError:Gone"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 411 ]]; then
 			INFO="ClientError:Lenght-required"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 412 ]]; then
 			INFO="ClientError:Precondition-Failed"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 413 ]]; then
 			INFO="ClientError:Request-Entity-Too-Large"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 414 ]]; then
 			INFO="ClientError:Request-URI-Too-Long"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 415 ]]; then
 			INFO="ClientError:Unsupported-Media-Type"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 416 ]]; then
 			INFO="ClientError:Request-Range-Not"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 417 ]]; then
 			INFO="ClientError:Expectation-Failed"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${YELLOW}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 500 ]]; then
 			INFO="ServerError:Internal-Server-Error"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${RED}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 501 ]]; then
 			INFO="ServerError:Not-Implemented"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${RED}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 502 ]]; then
 			INFO="ServerError:Bad-Gateway"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${RED}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 503 ]]; then
 			INFO="ServerError:Service-Unavailable"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${RED}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 504 ]]; then
 			INFO="ServerError:Gateway-Timeout"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${RED}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		elif [[ ${RESPONSE} == 505 ]]; then
 			INFO="ServerError:HTTPv-Not-Support"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${RED}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
-			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		fi
 	done
 
 	#make output more pretty
-	cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} | sed 's/ / ,/g' | column -t -s, >${OUT}/${DATE_LOG}/${DOMAIN}/${FINAL_HTTP_CODE}
-	rm -r ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+	cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} | sed 's/ / ,/g' | column -t -s, >${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_HTTP_CODE}
+	rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 }

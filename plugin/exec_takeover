@@ -28,48 +28,48 @@ function exec_takeover() {
 	echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Subdomain TakeOver - Check Possible Vulns  " # Reference : https://github.com/EdOverflow/can-i-take-over-xyz
 	echo -e "---------------------------------------------\n"
 
-	## Cleaning Log Files { {${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_TAKEOVER} }
+	## Cleaning Log Files { {${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_TAKEOVER} }
 	local TO=takeover
 
 	## Check Folder Results
-	[[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/${TO}" ]] &&
-		mkdir -p "${OUT}/${DATE_LOG}/${DOMAIN}/${TO}" || true
+	[[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/${TO}" ]] &&
+		mkdir -p "${OUT}/${DOMAIN}/${DATE_LOG}/${TO}" || true
 
-	rm -r ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_TAKEOVER} >/dev/null 2>&1
+	rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_TAKEOVER} >/dev/null 2>&1
 	echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute CNAME Resolv  ${RESET}\n"
 
 	# Checking DNSX
 	which ${_DNSX} >/dev/null
 	if [[ "$?" -eq "0" ]]; then
 		# Resolv using dnsx to make it faster
-		${_DNSX} -l ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} -cname -silent -o ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/temp_cname.raw
-		if [[ -s ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/temp_cname.raw ]]; then
-			cat ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/temp_cname.raw | awk '{print $1}' >${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_CNAME_RESOLV}
-			rm -r ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/temp_cname.raw
-			#COUNT_CNAME=$(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_CNAME_RESOLV} | wc -l)
+		${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -cname -silent -o ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw </dev/null
+		if [[ -s ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw ]]; then
+			cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw | awk '{print $1}' >${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV}
+			rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw
+			#COUNT_CNAME=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} | wc -l)
 			#echo -e  "${RESET}\t- Found${RESET}${DPADDING}\t\t[${GREEN}${COUNT_CNAME}${RESET}] "
 
 			# Cheking DNSLOOK UP
-			parallel -j 20 host {1} {2} :::: ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_CNAME_RESOLV} ::: 8.8.8.8 1.1.1.1 8.8.4.4 >>${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_DNSLOOKUP}
+			parallel -j 20 host {1} {2} :::: ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} ::: 8.8.8.8 1.1.1.1 8.8.4.4 >>${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_DNSLOOKUP}
 
 			# Parsing NXDOMAIN
-			cat ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_DNSLOOKUP} | grep "NXDOMAIN" | awk '{print $2" "$7}' >${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_NXDOMAIN}
+			cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_DNSLOOKUP} | grep "NXDOMAIN" | awk '{print $2" "$7}' >${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_NXDOMAIN}
 
 			# Running to check TakeOVer
 			which ${_SUBJACK} >/dev/null
 			if [[ "$?" -eq "0" ]]; then
 				echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Checking ${RESET}\n"
-				${_SUBJACK} -w ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_CNAME_RESOLV} -timeout 30 -ssl -o ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RAW_RESULT_TAKEOVER} -c ${LIB_SJACK} -v 3 | sed -e 's/^/\t- /'
+				${_SUBJACK} -w ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} -timeout 30 -ssl -o ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RAW_RESULT_TAKEOVER} -c ${LIB_SJACK} -v 3 | sed -e 's/^/\t- /'
 
 				# Pars the output
-				cat ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RAW_RESULT_TAKEOVER} | tr '[\]' '- ' >${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RESULT_TAKEOVER}
-				rm -r ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/${RAW_RESULT_TAKEOVER}
+				cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RAW_RESULT_TAKEOVER} | tr '[\]' '- ' >${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_TAKEOVER}
+				rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RAW_RESULT_TAKEOVER}
 			else
 				echo -e "${PADDING}${RESET}${PADDING}${LRED}x${RESET}  This Plugin need ${_SUBJACK},${RED} running the tools again${RESET}"
 			fi
 		else
 			echo -e "${YELLOW}\t- ${RESET}CNAME resv not found in subdomains"
-			rm -r ${OUT}/${DATE_LOG}/${DOMAIN}/${TO}/temp_cname.raw
+			rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw
 		fi
 
 	else

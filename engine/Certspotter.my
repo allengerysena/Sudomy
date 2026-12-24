@@ -11,7 +11,8 @@
 
 CERTSPOTTER(){
 local URL_CERTSPOTER="https://api.certspotter.com/v1/issuances?domain="
-#if [[ ! -z "$VIRUSTOTAL" ]];then
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Certspotter${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-    curl --silent --request GET --url "${URL_CERTSPOTER}${DOMAIN}&include_subdomains=true&expand=dns_names" | jq --raw-output -r '.[].dns_names[]' | sed 's/\*\.//g' | tr -d "\"" | sort -u > ${OUT_CERTSPOTTER}
+local RESP=$(mktemp)
+  FETCH_JSON "Certspotter" "${RESP}" "${URL_CERTSPOTER}${DOMAIN}&include_subdomains=true&expand=dns_names"
+    jq --raw-output '.[]?.dns_names[]?' "${RESP}" | sed 's/\*\.//g' | sort -u > ${OUT_CERTSPOTTER}
+  rm -f "${RESP}"
 }

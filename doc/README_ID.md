@@ -36,7 +36,6 @@ Sudomy adalah alat bantu subdomain enumeration, dibuat menggunakan bash script, 
 - Mampu mendeteksi virtualhost (beberapa subdomain yang berbagi satu alamat IP). Dari daftar subdomain yang ditemukan, Sudomy akan menerjemahkannya menjadi alamat IP, mengurutkan serta menggolongkannya apabila beberapa subdomain ternyata resolve ke alamat IP yang sama. Fitur ini akan sangat bermanfaat dalam proses pentest/bug bounty berikutnya, misal dalam melakukan port scanning, satu alamat ip tidak akan discan berulang-ulang.
 - Melakukan port scanning dari alamat IP subdomain/virtualhost yang telah ditemukan
 - Melakukan pengujian serangan Subdomain TakeOver
-- Merekam tangkapan layar (screenshot) dari daftar subdomain
 - Output laporan dalam format HTML atau CSV
 
 ## Cara Kerja
@@ -139,7 +138,7 @@ Usage: sud⍥my.sh [-h [--help]] [-s[--source]][-d[--domain=]]
 
 Example: sud⍥my.sh -d example.com   
          sud⍥my.sh -s Shodan,VirusTotal -d example.com
-         sud⍥my.sh -pS -rS -sC -nT -sS -d example.com 
+         sud⍥my.sh -pS -rS -sC -nT -d example.com 
 
 Optional Arguments:
   -a,  --all		 Running all Enumeration, no nmap & gobuster 
@@ -153,7 +152,6 @@ Optional Arguments:
   -rS, --resolver	 Convert domain lists to resolved IP lists without duplicates
   -sC, --status-code     Get status codes, response from domain list
   -nT, --nmap-top	 Port scanning with top-ports using nmap from domain list
-  -sS, --screenshot	 Screenshots a list of website
   -nP, --no-passive	 Do not perform passive subdomain enumeration 
        --no-probe	 Do not perform httprobe 
 
@@ -168,9 +166,9 @@ $ sudomy -s shodan,dnsdumpster,webarchive -d hackerone.com
 ```
 Menggunakan satu atau lebih Plugin: 
 ```
-$ sudomy -pS -sC -sS -d hackerone.com
+$ sudomy -pS -sC -d hackerone.com
 ```
-Menggunakan seluruh Plugin , seperti pengecekan status host, status code, subdomain takeover, screenshots
+Menggunakan seluruh Plugin , seperti pengecekan status host, status code, subdomain takeover
 ```
 $ sudomy --all -d hackerone.com
 ```

@@ -11,7 +11,7 @@
 #-------------------------------------------------------------#
 
 function exec_httpx() {
-  which ${_HTTPX} >/dev/null
+  which "${_HTTPX}" >/dev/null
   if [[ "$?" -eq "0" ]]; then
     echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Multiple probers use retryablehttp httpx "
     echo -e "---------------------------------------------\n"
@@ -19,7 +19,7 @@ function exec_httpx() {
 
     # Default Thread 50
     # You Can edit the argument here for httpx (-status-code -title -threads 100 -timeout 6 -silent)
-    ${_HTTPX} -l "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN}" -silent -title -cl -sc -td -o "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTPX}" | sed -e 's/^/\t - /'
+    ${_HTTPX} -l "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}" -silent -title -cl -sc -td -o "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPX}" </dev/null | sed -e 's/^/\t - /'
   else
     echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Multiple probers using retryablehttp (httpx) "
     echo -e "---------------------------------------------\n"

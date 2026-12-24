@@ -25,7 +25,7 @@ if args.file is None or args.domain is None:
 main_domain = args.domain
 
 # net =  Network(height="100%", width="100%", heading="{} - Graph".format(main_domain), bgcolor="#2d2e2e", font_color="white")
-net =  Network(height="100%", width="100%", heading='<script>document.getElementsByTagName("center")[0].remove()</script>', bgcolor="#2d2e2e", font_color="white")
+net =  Network(height="100vh", width="100%", heading='<script>document.getElementsByTagName("center")[0].remove()</script>', bgcolor="#2d2e2e", font_color="white", cdn_resources="in_line")
 # net.barnes_hut()
 # net.repulsion()
 net.force_atlas_2based(gravity=-500, damping=2.0, overlap=5.0)
@@ -57,7 +57,7 @@ net.force_atlas_2based(gravity=-500, damping=2.0, overlap=5.0)
 
 
 try:
-    domain_data = yaml.safe_load(open(args.file))
+    domain_data = yaml.safe_load(open(args.file)) or {}
 except:
     print("ERROR: File Is Not In Valid Yaml")
     exit(-1)
@@ -75,4 +75,9 @@ for ip in domain_data:
 report_path = up(args.file)
 d = datetime.date.today()
 date_now = '{}-{}-{}'.format(d.strftime('%m'),d.strftime('%d'), d.strftime('%Y'))
-net.show("{}/{}-nGraph_{}.html".format(report_path, main_domain, date_now))
+output_file = "{}/{}-nGraph_{}.html".format(report_path, main_domain, date_now)
+
+# net.show() is only for Jupyter notebook since pyvis 0.3, outside of it there is no template to render.
+with open(output_file, "w", encoding="utf-8") as f:
+    f.write(net.generate_html(notebook=False))
+print(output_file)

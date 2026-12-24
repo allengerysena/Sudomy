@@ -11,6 +11,8 @@
 
 THREATCROWD(){
 local URL_THREATCROWD="https://threatcrowd.org/searchApi/v2/domain/report/?domain="
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Threatcrowd${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-    curl --silent --request GET --url  "${URL_THREATCROWD}${DOMAIN}" | jq --raw-output -r '.subdomains[]?' | grep -Eo "\b[A-Za-z0-9.-]+\.[A-Za-z]{2,6}\b" | grep -P "${DOMAIN}" | sort -u > ${OUT_THREATCROWD}
+local RESP=$(mktemp)
+  FETCH_JSON "Threatcrowd" "${RESP}" "${URL_THREATCROWD}${DOMAIN}"
+    jq --raw-output '.subdomains[]?' "${RESP}" | grep -Eo "\b[A-Za-z0-9.-]+\.[A-Za-z]{2,6}\b" | grep -P "${DOMAIN}" | sort -u > ${OUT_THREATCROWD}
+  rm -f "${RESP}"
 }

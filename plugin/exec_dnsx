@@ -19,13 +19,17 @@ function exec_dnsx() {
         # Default Thread 50
         # You Can edit the argument here for dnsx here
         echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute ${RESET}\n"
-        ${_DNSX} -l ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} -t 50 -silent -o ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_DNSX} &
-        wait
-        sort -u ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_DNSX} -o ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_DNSX}
-        cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_DNSX} | sed -e 's/^/\t - /'
+        # Output: "subdomain ip", one line for each A record
+        # Without </dev/null dnsx waits for stdin when it is not a terminal (cron, CI, pipe)
+        ${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -t 50 -a -resp -silent </dev/null |
+            sed -r 's/\x1B\[[0-9;]*m//g' | tr -d '[]' | awk '{print $1, $NF}' |
+            sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX}
+        cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | sed -e 's/^/\t - /'
 
         # Extract IP Resolver
-        cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_DNSX} | awk '{print $2}' | sort -u >>${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_IP_RESOLVER}
+        cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | awk '{print $2}' >>${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}
+        sed -i '/^$/d' ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}
+        sort -u -o ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}
     else
         echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Perform multiple dns queries (dnsx)"
         echo -e "---------------------------------------------\n"

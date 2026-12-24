@@ -11,15 +11,15 @@
 #-------------------------------------------------------------#
 
 function exec_nmaptop() {
-	## Cleaning Log Files ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_NMAP_HOSTS}
+	## Cleaning Log Files ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS}
 
-	rm -r ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_NMAP_HOSTS} >/dev/null 2>&1
+	rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS} >/dev/null 2>&1
 
-	if [[ -f ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_CFCHECK} ]]; then                                     ## Checking file cf_resolver.txt
+	if [[ -f ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK} ]]; then                                     ## Checking file cf_resolver.txt
 		echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Port Scanner: Nmap Port Scanner top ports   " ##  + Must running with argument -cF
 		echo -e "---------------------------------------------\n"                                           ###   Example : Sudomy  -d example.com  -cF -nT  -nP or  Sudomy -d example.com -rS -cF -nT
 
-		for SUB_RESOLV in $(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_CFCHECK}); do
+		for SUB_RESOLV in $(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK}); do
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Scan host ${SUB_RESOLV} "
 
 			Open_Ports=$(nmap --top-ports 1024 ${SUB_RESOLV} -T4 | awk '/^Nmap scan report/{}/open/ { split($1,a,"/"); result[Host][a[1]]=""}
@@ -30,7 +30,7 @@ function exec_nmaptop() {
 		           printf ",%s", j ;
 		         print ""} }' | sed -e 's/,/\t/')
 
-			echo -e "${SUB_RESOLV} ${Open_Ports}" | tee -a ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_NMAP_HOSTS} >/dev/null 2>&1
+			echo -e "${SUB_RESOLV} ${Open_Ports}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS} >/dev/null 2>&1
 		done
 
 	else

@@ -11,6 +11,8 @@
 
 THREATMINER(){
 local URL_THREATMINER="https://api.threatminer.org/v2/domain.php?q="
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Threatminer${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-  curl --silent --request GET --url "${URL_THREATMINER}${DOMAIN}&rt=5" | jq --raw-output -r '.results[]?' | sort -u > ${OUT_THREATMINER}
+local RESP=$(mktemp)
+  FETCH_JSON "Threatminer" "${RESP}" "${URL_THREATMINER}${DOMAIN}&rt=5"
+    jq --raw-output '.results[]?' "${RESP}" | sort -u > ${OUT_THREATMINER}
+  rm -f "${RESP}"
 }

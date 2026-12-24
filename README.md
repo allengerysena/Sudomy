@@ -44,7 +44,6 @@
 - The ability to detect virtualhost (several subdomains which resolve to single IP Address). Sudomy will resolve the collected subdomains to IP addresses, then classify them if several subdomains resolve to single IP address. This feature will be very useful for the next penetration testing/bug bounty process. For instance, in port scanning, single IP address won’t be scanned repeatedly
 - Performed port scanning from collected subdomains/virtualhosts IP Addresses
 - Testing Subdomain TakeOver attack (CNAME Resolver, DNSLookup, Detect NXDomain, Check Vuln)
-- Taking Screenshots of subdomains default using gowitness or you can choice another screenshot tools, like (-ss webscreeenshot)
 - Identify technologies on websites (category,application,version)
 - Detection urls, ports, title, content-length, status-code, response-body probbing.
 - Smart auto fallback from https to http as default.
@@ -61,7 +60,7 @@
 ## How Sudomy Works 
 How sudomy works or recon flow, when you run the best arguments to collect subdomains and analyze by doing automatic recon.
 ```
-root@maland: ./sudomy -d bugcrowd.com -dP -eP -rS -cF -pS -tO -gW --httpx --dnsprobe  -aI webanalyze -sS
+root@maland: ./sudomy -d bugcrowd.com -dP -eP -rS -cF -pS -tO -gW --httpx --dnsprobe  -aI webanalyze
 ```
 ### Recon Worfklow
 This Recon Workflow Sudomy v1.1.8#dev 
@@ -69,7 +68,7 @@ This Recon Workflow Sudomy v1.1.8#dev
 ![Recon Workflow](https://raw.githubusercontent.com/Screetsec/Sudomy/master/doc/Sudomy%20-%20Recon%20Workflow%20v1.1.8%23dev.png)
 
 ### Detail information
-Detail information File Reconnaissance & Juicy Data
+Detail information File Reconnaissance & Juicy Data. Every scan is saved in `output/<domain>/<MM-DD-YYYY>/`, so scans of the same domain on other dates stay together.
 ```
 ------------------------------------------------------------------------------------------------------
 
@@ -89,11 +88,6 @@ Detail information File Reconnaissance & Juicy Data
 
 ------------------------------------------------------------------------------------------------------
 - Passive_Collect_URL_Full.txt 		-- Full All Url Crawl (WebArchive, CommonCrawl, UrlScanIO)
-------------------------------------------------------------------------------------------------------
-
-- ./screenshots/report-0.html   	-- Screenshoting report    	< httprobe_subdomain.txt
-- ./screenshots/gowitness/gowitness.sqlite3   		-- Database screenshot    	< httprobe_subdomain.txt
-
 ------------------------------------------------------------------------------------------------------
 
 - ./interest/interesturi-allpath.out	-- Interest path(/api,/git,etc) < Passive_Collect_URL_Full.txt
@@ -256,7 +250,7 @@ Example: sud⍥my.sh -d example.com
          sud⍥my.sh -s Shodan,VirusTotal -d example.com
 
 Best Argument:
-  sudomy -d domain.com -dP -eP -rS -cF -pS -tO -gW --httpx --dnsprobe  -aI webanalyze --slack -sS
+  sudomy -d domain.com -dP -eP -rS -cF -pS -tO -gW --httpx --dnsprobe  -aI webanalyze --slack
 
 
 Optional Arguments:
@@ -276,7 +270,6 @@ Optional Arguments:
   -rS, --resolver        Convert domain lists to resolved IP lists without duplicates
   -sC, --status-code     Get status codes, response from domain list
   -nT, --nmap-top        Port scanning with top-ports using nmap from domain list
-  -sS, --screenshot      Screenshots a list of website (default: gowitness)
   -nP, --no-passive      Do not perform passive subdomain enumeration 
   -gW, --gwordlist       Generate wordlist based on collecting url resources (Passive) 
        --httpx           Perform httpx multiple probers using retryablehttp 
@@ -299,9 +292,9 @@ $ sudomy -d hackerone.com --no-probe
 ```
 To use one or more plugins:
 ```
-$ sudomy -pS -sC -sS -d hackerone.com
+$ sudomy -pS -sC -d hackerone.com
 ```
-To use all plugins: testing host status, http/https status code, subdomain takeover and screenshots. 
+To use all plugins: testing host status, http/https status code and subdomain takeover. 
 
 Nmap,Gobuster,wappalyzer and wscat Not Included.
 ```
@@ -331,7 +324,7 @@ Graph Visualization [Sample](https://screetsec.github.io/):
 
 To use best arguments to collect subdomains, analyze by doing automatic recon and sending notifications to slack
 ```
-./sudomy -d ngesec.id -dP -eP -rS -cF -pS -tO -gW --httpx --dnsprobe --graph  -aI webanalyze --slack -sS
+./sudomy -d ngesec.id -dP -eP -rS -cF -pS -tO -gW --httpx --dnsprobe --graph  -aI webanalyze --slack
 ```
 Slack Notification Sample:
 | Slack 	|

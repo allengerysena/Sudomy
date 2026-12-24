@@ -10,18 +10,19 @@
 #-------------------------------------------------------------#
 
 COMMONCRAWL(){
-local URL=http://index.commoncrawl.org/collinfo.json
-local STATUS_COMMONCRAWL=$(curl --write-out %{http_code} --silent --output /dev/null "${URL}")
-                 if [[ ${STATUS_COMMONCRAWL} == 200 ]]; then
-                        echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}CommonwCrawl${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-                        VERSION_DB_COMMONCRAWL=$(curl -s "${URL}" | jq --raw-output .[0]'."cdx-api"')
-
-                        MAKE_RAW_FILE=$(curl -s "${VERSION_DB_COMMONCRAWL}?url=*.${DOMAIN}/&output=json" |  jq --raw-output .url? |  sed 's/\*\.//g' >  ${OUT_RAW_COMMONCRAWL})
-				# Extract Subdomain
-					cat ${OUT_RAW_COMMONCRAWL} | sed -e 's_https*://__' -e "s/\/.*//" -e 's/:.*//' -e 's/^www\.//'  | sed "/@/d" | sed -e 's/\.$//'  | sort -u > ${OUT_COMMONCRAWL}
-                 else
-
-                        echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}CommonCrawl${RESET}${DPADDING}\t\t[${RED} ✕ ${RESET}]"
-                        #curl --silent --request GET --url "${URL_ENTRUST}${DOMAIN}&includeExpired=false&exactMatch=false&limit=5000" | jq --raw-output -r '.[].subjectDN' | sed 's>
-                fi
+local URL="https://index.commoncrawl.org/collinfo.json"
+local RESP=$(mktemp)
+local VERSION_DB_COMMONCRAWL
+  if FETCH_JSON "" "${RESP}" "${URL}"; then
+    # The first entry is the latest index
+    VERSION_DB_COMMONCRAWL=$(jq --raw-output '.[0]."cdx-api"' "${RESP}")
+    # The index answers 404 when it has no capture of the domain
+    FETCH_ALLOW=404 FETCH_JSON "CommonCrawl" "${RESP}" "${VERSION_DB_COMMONCRAWL}?url=*.${DOMAIN}/*&output=json"
+  else
+    SOURCE_STATUS "CommonCrawl" "${FETCH_ERROR}"
+  fi
+    jq --raw-output '.url? // empty' "${RESP}" | sed 's/\*\.//g' > ${OUT_RAW_COMMONCRAWL}
+  rm -f "${RESP}"
+  # Extract Subdomain
+    cat ${OUT_RAW_COMMONCRAWL} | sed -e 's_https*://__' -e "s/\/.*//" -e 's/:.*//' -e 's/^www\.//'  | sed "/@/d" | sed -e 's/\.$//'  | sort -u > ${OUT_COMMONCRAWL}
 }

@@ -125,3 +125,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
         - Added Feature Generate Network Graph Visualization Subdomain & Virtualhosts	
 	- Fixing Bug on Engine/Resources
 
+
+## [Unreleased]
+ - Update
+	- Output is now saved per domain: output/<domain>/<date>
+	- Engine status shows ✕ and the reason when a source fails (HTTP error, unreachable, invalid response)
+	- Bundled binaries in lib/bin are used directly when a tool is not installed
+ - Fixing
+	- jq parse errors on sources that answer with an error page
+	- UrlScan and CommonCrawl request url, Spyse loop on empty response
+	- dnsx printed every subdomain twice and did not collect the IP addresses
+	- httpx plugin picked the CLI of the Python HTTPX library
+	- Missing file error when no url has a parameter
+	- Network graph with pyvis 0.3
+	- -o/--outfile removed the results of other domains scanned on the same date
+ - Remove
+	- Web screenshot feature (-sS/--screenshot, gowitness, aquatone)

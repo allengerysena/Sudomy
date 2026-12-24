@@ -40,7 +40,6 @@
 - A capacidade de detectar virtualhost (muitos domínios utilizando somente um endereço de IP). Sudomy irá resolver os subdomínios coletados à endereços de IP, e classifica-los se muitos subdomínios se resolvem em somente um único endereço de IP. Essa feature é bastante útil para o próximo passo durante testes de penetração ou bug bounties. Por exemplo, durante port scanning, um único endereço de IP não vai ser escaniado repetidas vezes.
 - Executa port scanning a partir dos subdmínios coletados ou endereços de IP dos virtualhosts.
 - Testa ataques Subdomain takeover
-- Tira screenshots dos subdomínios
 - Identify technologies on websites
 - Coleta dados/Busca portas abertas através de terceiros (Default::Shodan), mas atualmente usa apenas Shodan [Future::Censys, Zoomeye]. Mais eficiente e assertivo em coletar portas através da lista de IP.
 - Coleta Juicy URL & Extrai parametros de URL.
@@ -177,7 +176,7 @@ Usage: sud⍥my.sh [-h [--help]] [-s[--source]][-d[--domain=]]
 
 Example: sud⍥my.sh -d example.com
          sud⍥my.sh -s Shodan,VirusTotal -d example.com
-         sud⍥my.sh -pS -rS -sC -nT -sS -d example.com
+         sud⍥my.sh -pS -rS -sC -nT -d example.com
 
 Optional Arguments:
   -a,  --all             Running all Enumeration, no nmap & gobuster 
@@ -194,7 +193,6 @@ Optional Arguments:
   -rS, --resolver        Convert domain lists to resolved IP lists without duplicates
   -sC, --status-code     Get status codes, response from domain list
   -nT, --nmap-top        Port scanning with top-ports using nmap from domain list
-  -sS, --screenshot      Screenshots a list of website
   -nP, --no-passive      Do not perform passive subdomain enumeration 
        --no-probe        Do not perform httprobe 
        --html            Make report output into HTML 
@@ -210,9 +208,9 @@ $ sudomy -s shodan,dnsdumpster,webarchive -d hackerone.com
 ```
 Para usar um ou mais plugins:
 ```
-$ sudomy -pS -sC -sS -d hackerone.com
+$ sudomy -pS -sC -d hackerone.com
 ```
-Para usar todos os plugins: testar status do host, http/https status code, subdomain takeover and screenshots. 
+Para usar todos os plugins: testar status do host, http/https status code e subdomain takeover. 
 
 Nmap,Gobuster,wappalyzer e wscat não estão incluídos.
 ```

@@ -18,15 +18,18 @@ function exec_ngraph() {
       echo -e "---------------------------------------------\n"
       echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Make Netwrok Graphys: ${RESET}"
       ## Check Folder Results
-      [[ ! -e "${OUT}/${DATE_LOG}/${DOMAIN}/nGraph" ]] &&
-         mkdir -p "${OUT}/${DATE_LOG}/${DOMAIN}/nGraph" || true
+      [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}/nGraph" ]] &&
+         mkdir -p "${OUT}/${DOMAIN}/${DATE_LOG}/nGraph" || true
       # Clean
-      rm -r "${OUT}/${DATE_LOG}/${DOMAIN}/nGraph/*.*" >/dev/null 2>&1
+      rm -r "${OUT}/${DOMAIN}/${DATE_LOG}/nGraph/*.*" >/dev/null 2>&1
       # Move YAML & Generate JSON Output
-      mv "${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUB_RESOLVER}" "${OUT}/${DATE_LOG}/${DOMAIN}/nGraph/${RESULT_SUB_RESOLVER}"
-      #ls ${OUT}/${DATE_LOG}/${DOMAIN}/nGraph/${RESULT_SUB_RESOLVER}
-      python3 ${_nGraph} --domain "${DOMAIN}" --file "${OUT}/${DATE_LOG}/${DOMAIN}/nGraph/${RESULT_SUB_RESOLVER}"
-      echo -e "${YELLOW}\t- ${RESET}Complete Generate network Graph${RESET}${PADDING}\t${GREEN}${RESET}"
+      mv "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUB_RESOLVER}" "${OUT}/${DOMAIN}/${DATE_LOG}/nGraph/${RESULT_SUB_RESOLVER}"
+      #ls ${OUT}/${DOMAIN}/${DATE_LOG}/nGraph/${RESULT_SUB_RESOLVER}
+      if python3 ${_nGraph} --domain "${DOMAIN}" --file "${OUT}/${DOMAIN}/${DATE_LOG}/nGraph/${RESULT_SUB_RESOLVER}"; then
+         echo -e "${YELLOW}\t- ${RESET}Complete Generate network Graph${RESET}${PADDING}\t${GREEN}${RESET}"
+      else
+         echo -e "${RED}\t- ${RESET}Failed to generate network Graph"
+      fi
    else
       echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Genereate Visualization For Virtual Host"
       echo -e "---------------------------------------------\n"

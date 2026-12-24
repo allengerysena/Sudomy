@@ -15,13 +15,13 @@ function exec_httprobe() {
    if [[ "$?" -eq "0" ]]; then
       echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Probe subdomain for working on http/https   "
       echo -e "---------------------------------------------\n"
-      cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} >${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTPROBE} &
+      cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} &
 
       #Print
 
-      cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} | sed -e 's/^/\t - /'
+      cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} | sed -e 's/^/\t - /'
       wait
-      COUNT=$(cat ${OUT}/${DATE_LOG}/${DOMAIN}/${RESULT_HTTPROBE} | wc -l)
+      COUNT=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | wc -l)
       echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Total ${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]\n"
       #cat ${OUT_GOBUSTER} | awk '{print $2}' > ${RESULT_GOBUSTER} ; rm -rf ${OUT_GOBUSTER}
    else

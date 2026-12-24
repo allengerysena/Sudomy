@@ -12,12 +12,14 @@
 SECURITY_TRAILS(){
 ## Using API Key
 local URL_STRAILS="https://api.securitytrails.com/v1/domain/"
+local RESP
   if [[ ! -z "$SECURITY_TRAILS" ]];then
-    echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Securitytrails${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-  #rm -rf ${OUT_STRAILS}
-      MAKEFILE=`curl --silent --request GET --url "${URL_STRAILS}${DOMAIN}/subdomains?apikey=${SECURITY_TRAILS}" | jq --raw-output -r '.subdomains[]' | sort -u > ${OUT_STRAILS}  `
-  sed -i s/$/.${DOMAIN}/ ${OUT_STRAILS} 
+    RESP=$(mktemp)
+    FETCH_JSON "Securitytrails" "${RESP}" "${URL_STRAILS}${DOMAIN}/subdomains?apikey=${SECURITY_TRAILS}"
+      jq --raw-output '.subdomains[]?' "${RESP}" | sort -u > ${OUT_STRAILS}
+    rm -f "${RESP}"
   ## SUFFIX DOMAIN
+    sed -i s/$/.${DOMAIN}/ ${OUT_STRAILS}
   else
     echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Securitytrails${RESET}${DPADDING}\t[${RED} ✕ ${RESET}]"
   fi
