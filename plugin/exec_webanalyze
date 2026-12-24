@@ -19,7 +19,7 @@ function exec_webanalyze() {
 
     # Default Thread 50
     # You Can edit the argument here for httpx
-    ${_WEBANALYZE} -apps ${LIB_APPS} -worker 10 -hosts ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_WEBANALYZE}
+    ${_WEBANALYZE} -apps ${LIB_APPS} -worker 10 -hosts ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_WEBANALYZE} | sed -e 's/^/\t/'
   else
     echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Web Apps Identifier (webanalyze) "
     echo -e "---------------------------------------------\n"
