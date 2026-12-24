@@ -13,7 +13,7 @@ Sudomy adalah alat bantu subdomain enumeration, dibuat menggunakan bash script, 
         - Sudomy memanfaatkan tools Gobuster, karena Gobuster sangat cepat dalam melakukan serangan DNS Subdomain Bruteforce (wildcard support). Wordlist yang dipakai berasal dari SecList (Discover/DNS). Beberapa file wordlist pada SecList kemudian disatukan menjadi sebuah file dengan total wordlist mencapai 3 juta entri.
 
     - **Metode Pasif**
-        - Dengan menyeleksi situs pihak ketiga yang digunakan, proses enumerasi dns dapat dilakukan secara efektif dan efisien,  hasil yang didapatkan lebih banyak tapi waktu yang dibutuhkan lebih sedikit. Sudomy dapat mengumpulkan data dari ke-16 situs pihak ketiga yang telah melalui proses seleksi sebagai berikut:
+        - Dengan menyeleksi situs pihak ketiga yang digunakan, proses enumerasi dns dapat dilakukan secara efektif dan efisien,  hasil yang didapatkan lebih banyak tapi waktu yang dibutuhkan lebih sedikit. Sudomy dapat mengumpulkan data dari ke-15 situs pihak ketiga yang telah melalui proses seleksi sebagai berikut:
     
                 https://dnsdumpster.com
                 https://web.archive.org
@@ -23,6 +23,13 @@ Sudomy adalah alat bantu subdomain enumeration, dibuat menggunakan bash script, 
                 https://securitytrails.com
                 https://sslmate.com/certspotter
                 https://hackertarget.com
+                https://rapiddns.io
+                https://otx.alienvault.com
+                https://index.commoncrawl.org
+                https://urlscan.io
+                https://crt.name
+                https://ip.thc.org
+                https://hexawatch.eu
 - Pengujian terhadap daftar subdomain yang ditemukan untuk memastikan http atau https server berfungsi dengan baik. Fitur ini menggunakan tools pihak ketiga yaitu, [httprobe](https://github.com/tomnomnom/httprobe "httprobe").
 - Pengecekan subdomain berdasarkan Ping Sweep dan/atau mendapatkan HTTP status code 
 - Mampu mendeteksi virtualhost (beberapa subdomain yang berbagi satu alamat IP). Dari daftar subdomain yang ditemukan, Sudomy akan menerjemahkannya menjadi alamat IP, mengurutkan serta menggolongkannya apabila beberapa subdomain ternyata resolve ke alamat IP yang sama. Fitur ini akan sangat bermanfaat dalam proses pentest/bug bounty berikutnya, misal dalam melakukan port scanning, satu alamat ip tidak akan discan berulang-ulang.

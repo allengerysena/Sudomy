@@ -11,7 +11,7 @@
 
 RAPIDDNS(){
 local URL_RAPIDDNS="https://rapiddns.io/subdomain"
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}RapidDNS${RESET}${DPADDING}\t\t[${GREEN} ✔ ${RESET}]"
+  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}RapidDNS${RESET}${DPADDING}\t\t[${GREEN} ✓ ${RESET}]"
   # Extract Subdomain
 	 curl -s "${URL_RAPIDDNS}/${DOMAIN}" | grep -Po '<td>\K[^<\s]+(?=</td>)' | grep -F "${DOMAIN}" | sort -u > ${OUT_RAPIDDNS}
 

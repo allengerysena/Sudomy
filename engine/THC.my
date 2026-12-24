@@ -1,0 +1,27 @@
+#-Metadata----------------------------------------------------#
+#  Filename: Sudomy - Subdomain Enumeration & Analysis        #
+#-Info--------------------------------------------------------#
+#  This file is part of Sudomy project                        #
+#  Engine THC : Update = 2026-12-25                          #
+#-Licence-----------------------------------------------------#
+#  MIT License ~ http://opensource.org/licenses/MIT           #
+#-------------------------------------------------------------#
+
+
+THC(){
+local URL="https://ip.thc.org/api/v1/lookup/subdomains"
+local RESP=$(mktemp)
+local LABEL="THC" STATE="" BODY PAGE
+  : > ${OUT_THC}
+  # 1000 names per page. Stop after 10 pages, this is a free service with a rate limit
+  for PAGE in {1..10}; do
+    BODY=$(jq -nc --arg domain "${DOMAIN}" --arg state "${STATE}" '{domain: $domain, page_state: $state, limit: 1000}')
+    FETCH_JSON "${LABEL}" "${RESP}" -X POST -H "Content-Type: application/json" --data "${BODY}" "${URL}" || break
+    LABEL="" # one status line, for the first page
+    jq --raw-output '.domains[]?.domain? // empty' "${RESP}" | grep -F "${DOMAIN}" >> ${OUT_THC}
+    STATE=$(jq --raw-output '.next_page_state? // empty' "${RESP}")
+    [[ -z "${STATE}" ]] && break
+  done
+  sort -u -o ${OUT_THC} ${OUT_THC}
+  rm -f "${RESP}"
+}

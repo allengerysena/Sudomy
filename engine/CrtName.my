@@ -1,0 +1,17 @@
+#-Metadata----------------------------------------------------#
+#  Filename: Sudomy - Subdomain Enumeration & Analysis        #
+#-Info--------------------------------------------------------#
+#  This file is part of Sudomy project                        #
+#  Engine CrtName : Update = 2026-12-25                      #
+#-Licence-----------------------------------------------------#
+#  MIT License ~ http://opensource.org/licenses/MIT           #
+#-------------------------------------------------------------#
+
+
+CRTNAME(){
+local RESP=$(mktemp)
+  # Plain text, one name per line. One retry only: 100 free requests per IP per day
+  FETCH_RETRY=1 FETCH_TYPE=text FETCH_JSON "CrtName" "${RESP}" "https://crt.name/v1/search?apex=${DOMAIN}"
+    sed 's/^\*\.//' "${RESP}" | grep -F "${DOMAIN}" | sort -u > ${OUT_CRTNAME}
+  rm -f "${RESP}"
+}

@@ -1,0 +1,17 @@
+#-Metadata----------------------------------------------------#
+#  Filename: Sudomy - Subdomain Enumeration & Analysis        #
+#-Info--------------------------------------------------------#
+#  This file is part of Sudomy project                        #
+#  Engine Hexawatch : Update = 2026-12-25                    #
+#-Licence-----------------------------------------------------#
+#  MIT License ~ http://opensource.org/licenses/MIT           #
+#-------------------------------------------------------------#
+
+
+HEXAWATCH(){
+local RESP=$(mktemp)
+  # Without an account the API returns the first 1000 names
+  FETCH_JSON "Hexawatch" "${RESP}" "https://api.hexawatch.eu/api/search?q=*.${DOMAIN}&client=sudomy"
+    jq --raw-output '.hits[]?.san? // empty' "${RESP}" | sed 's/^\*\.//' | grep -F "${DOMAIN}" | sort -u > ${OUT_HEXAWATCH}
+  rm -f "${RESP}"
+}

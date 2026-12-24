@@ -15,14 +15,17 @@
         - *Sudomy* utilize Gobuster tools because of its highspeed performance in carrying out DNS Subdomain Bruteforce attack (wildcard support). The wordlist that is used comes from combined SecList (Discover/DNS) lists which contains around 3 million entries
 
     - **Passive Method**
-        - By evaluating and **selecting** the **good** third-party sites/resources, the enumeration process can be **optimized**. More results will be obtained with less time required. *Sudomy* can collect data from these  well-curated 12 third-party sites:
+        - By evaluating and **selecting** the **good** third-party sites/resources, the enumeration process can be **optimized**. More results will be obtained with less time required. *Sudomy* can collect data from these  well-curated 15 third-party sites:
 
 				https://developer.shodan.io
 				https://index.commoncrawl.org 
 				https://api.certspotter.com
 				https://api.hackertarget.com 
+				https://crt.name
 				https://crt.sh
 				https://dnsdumpster.com
+				https://hexawatch.eu
+				https://ip.thc.org
 				https://securitytrails.com
 				https://otx.alienvault.com
 				https://rapiddns.io
@@ -265,7 +268,7 @@ Optional Arguments:
        --html            Make report output into HTML 
        --graph           Network Graph Visualization
 ```
-To use all 12 Sources and Probe for working http or https servers (Validations):
+To use all 15 Sources and Probe for working http or https servers (Validations):
 ```
 $ sudomy -d hackerone.com
 ```

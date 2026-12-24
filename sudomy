@@ -105,7 +105,10 @@ goHelp() {
   echo -e "${PADDING}${YELLOW}+${RESET} RapidDNS${DPADDING} https://rapiddns.io"
   echo -e "${PADDING}${YELLOW}+${RESET} AlienVault${DPADDING} https://otx.alienvault.com"
   echo -e "${PADDING}${YELLOW}+${RESET} CommonCrawl${DPADDING} http://index.commoncrawl.org"
-  echo -e "${PADDING}${YELLOW}+${RESET} URLScan${DPADDING} https://urlscan.io\n"
+  echo -e "${PADDING}${YELLOW}+${RESET} URLScan${DPADDING} https://urlscan.io"
+  echo -e "${PADDING}${YELLOW}+${RESET} CrtName${DPADDING} https://crt.name"
+  echo -e "${PADDING}${YELLOW}+${RESET} THC${DPADDING}\t https://ip.thc.org"
+  echo -e "${PADDING}${YELLOW}+${RESET} Hexawatch${DPADDING} https://hexawatch.eu\n"
 
 }
 
@@ -345,7 +348,7 @@ ARG_PARS_LIST() {
 
 }
 
-## Calling Engine (Third Party-Sites) Total 12
+## Calling Engine (Third Party-Sites) Total 15
 ## Selecting the good third-party sites, the enumeration process can be optimized
 
 source lib/fetch_json.sh
@@ -361,6 +364,9 @@ source ${Engine_RapidDNS}
 source ${Engine_AlienVault}
 source ${Engine_CommonCrawl}
 source ${Engine_UrlScan}
+source ${Engine_CrtName}
+source ${Engine_THC}
+source ${Engine_Hexawatch}
 
 # Timestamp
 current_date_time=$(date "+%Y-%m-%d %H:%M:%S")
@@ -536,11 +542,35 @@ if [[ ${SOURCE} == true ]]; then
     fi
   }
 
+  [[ ${crtname} == true ]] && {
+    CRTNAME
+    if [[ -f ${OUT_CRTNAME} ]]; then
+      COUNT=$(cat ${OUT_CRTNAME} | sort -u | wc -l)
+      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
+    fi
+  }
+
+  [[ ${thc} == true ]] && {
+    THC
+    if [[ -f ${OUT_THC} ]]; then
+      COUNT=$(cat ${OUT_THC} | sort -u | wc -l)
+      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
+    fi
+  }
+
+  [[ ${hexawatch} == true ]] && {
+    HEXAWATCH
+    if [[ -f ${OUT_HEXAWATCH} ]]; then
+      COUNT=$(cat ${OUT_HEXAWATCH} | sort -u | wc -l)
+      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
+    fi
+  }
+
 elif
 
   [[ ${SOURCE} == false ]]
 then
-  args_source=(SHODAN WEBARCHIVE DNSDUMPSTER VIRUSTOTAL CERTSPOTTER CERTSH SECURITY_TRAILS HACKERTARGET RAPIDDNS ALIENVAULT COMMONCRAWL URLSCAN)
+  args_source=(SHODAN WEBARCHIVE DNSDUMPSTER VIRUSTOTAL CERTSPOTTER CERTSH SECURITY_TRAILS HACKERTARGET RAPIDDNS ALIENVAULT COMMONCRAWL URLSCAN CRTNAME THC HEXAWATCH)
   for i in "${!args_source[@]}"; do
     "${args_source[i]}" &
   done
@@ -652,6 +682,33 @@ if [[ ${verbose} == true ]]; then
       done
   fi
 
+  if [[ -f ${OUT_CRTNAME} ]]; then
+    COUNT=$(cat ${OUT_CRTNAME} | sort -u | wc -l)
+    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}CrtName${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
+    cat ${OUT_CRTNAME} |
+      while read VERBOSE; do
+        echo -e "\t - $VERBOSE"
+      done
+  fi
+
+  if [[ -f ${OUT_THC} ]]; then
+    COUNT=$(cat ${OUT_THC} | sort -u | wc -l)
+    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}THC${RESET}${DPADDING}\t\t\t[${GREEN}${COUNT}${RESET}]"
+    cat ${OUT_THC} |
+      while read VERBOSE; do
+        echo -e "\t - $VERBOSE"
+      done
+  fi
+
+  if [[ -f ${OUT_HEXAWATCH} ]]; then
+    COUNT=$(cat ${OUT_HEXAWATCH} | sort -u | wc -l)
+    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Hexawatch${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
+    cat ${OUT_HEXAWATCH} |
+      while read VERBOSE; do
+        echo -e "\t - $VERBOSE"
+      done
+  fi
+
   ARG_PARS_LIST
 else
   if [[ -f ${OUT_SHODAN} ]]; then
@@ -712,6 +769,21 @@ else
   if [[ -f ${OUT_URLSCAN} ]]; then
     COUNT=$(cat ${OUT_URLSCAN} | sort -u | wc -l)
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}UrlScanIo: Total Subdomain (${COUNT})${RESET}"
+  fi
+
+  if [[ -f ${OUT_CRTNAME} ]]; then
+    COUNT=$(cat ${OUT_CRTNAME} | sort -u | wc -l)
+    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}CrtName: Total Subdomain (${COUNT})${RESET}"
+  fi
+
+  if [[ -f ${OUT_THC} ]]; then
+    COUNT=$(cat ${OUT_THC} | sort -u | wc -l)
+    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}THC: Total Subdomain (${COUNT})${RESET}"
+  fi
+
+  if [[ -f ${OUT_HEXAWATCH} ]]; then
+    COUNT=$(cat ${OUT_HEXAWATCH} | sort -u | wc -l)
+    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Hexawatch: Total Subdomain (${COUNT})${RESET}"
   fi
 
   ARG_PARS_LIST
@@ -903,7 +975,7 @@ if [[ ${SLACK} == true ]]; then
   echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Slack alert - Sending Notifications${RESET}"
   echo -e "---------------------------------------------\n"
   if [[ ! -z "${YOUR_WEBHOOK_URL}" ]]; then
-    echo -ne "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Sending Notifications${RESET}${DPADDING}[${GREEN} ✔ ${RESET}]\n"
+    echo -ne "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Sending Notifications${RESET}${DPADDING}[${GREEN} ✓ ${RESET}]\n"
     curl -s -X POST -H 'Content-type: application/json' --data '{"text":"*Sudomy - Subdomain Enumeration & analysis:* \n Information: Automated Recon Done !! \n - Domain: '${DOMAIN}' \n - Date: '${DATE_LOG}'"}' ${YOUR_WEBHOOK_URL} >/dev/null
   else
     echo -e "${PADDING}${RED}${PADDING}!${PADDING}${RESET}WEBHOOK URL Required, settings on slack.conf${RESET}\n"

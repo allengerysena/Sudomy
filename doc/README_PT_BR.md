@@ -13,7 +13,7 @@
         - *Sudomy* utiliza ferramentas Gobuster por conta de sua alta performance na execução de ataques força-bruta em subdomínios em DNS. A wordlist usada vem de uma combinação de listas do SecList que possui cerca de 3 milhões de entradas.
 
     - **Método Passivo**
-        - **Selecionando bons sites de terceiros**, o processo de enumeração pode ser otimizado. Mais resultados podem ser obtidos em menos tempo. *Sudomy* pode coletar dados destes 20 sites de terceiros:
+        - **Selecionando bons sites de terceiros**, o processo de enumeração pode ser otimizado. Mais resultados podem ser obtidos em menos tempo. *Sudomy* pode coletar dados destes 15 sites de terceiros:
 
                 https://dnsdumpster.com
                 https://web.archive.org
@@ -27,6 +27,9 @@
                 https://otx.alienvault.com/
                 https://index.commoncrawl.org/
                 https://urlscan.io/
+                https://crt.name
+                https://ip.thc.org
+                https://hexawatch.eu
 - Teste a lista de subdomínios coletados e examine-os para encontrar servidores http e https ativos. Essa feature usa uma extensão chamada [httprobe](https://github.com/tomnomnom/httprobe "httprobe").
 - Teste de disponibilidade de subdomínio utiliza o Ping Sweep e/ou o código HTTP retornado.
 - A capacidade de detectar virtualhost (muitos domínios utilizando somente um endereço de IP). Sudomy irá resolver os subdomínios coletados à endereços de IP, e classifica-los se muitos subdomínios se resolvem em somente um único endereço de IP. Essa feature é bastante útil para o próximo passo durante testes de penetração ou bug bounties. Por exemplo, durante port scanning, um único endereço de IP não vai ser escaniado repetidas vezes.
@@ -187,7 +190,7 @@ Optional Arguments:
        --html            Make report output into HTML 
 
 ```
-Para usar todas as 12 fontes de busca por servidores http or https:
+Para usar todas as 15 fontes de busca por servidores http or https:
 ```
 $ sudomy -d hackerone.com
 ```

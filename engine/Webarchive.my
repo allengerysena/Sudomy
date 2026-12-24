@@ -10,9 +10,8 @@
 #-------------------------------------------------------------#
 
 WEBARCHIVE(){
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Webarchive${RESET}${DPADDING}\t[${GREEN} ✔ ${RESET}]"
-
-      RAW_WEBARCHIVE=$(curl --silent "http://web.archive.org/cdx/search/cdx?url=*.${DOMAIN}/*&output=text&fl=original&collapse=urlkey" > ${OUT_RAW_WEBARCHIVE} ) 
+  # No time limit: the list of a large domain takes minutes to download
+  FETCH_RETRY=1 FETCH_TIMEOUT=0 FETCH_TYPE=text FETCH_JSON "Webarchive" "${OUT_RAW_WEBARCHIVE}" "http://web.archive.org/cdx/search/cdx?url=*.${DOMAIN}/*&output=text&fl=original&collapse=urlkey"
 	# Extract Subdomain
 		cat ${OUT_RAW_WEBARCHIVE} | sed -e 's_https*://__' -e "s/\/.*//" -e 's/:.*//' -e 's/^www\.//' | sed "/@/d" | sed -e 's/\.$//' | sort -u > ${OUT_WEBARCHIVE}
 }

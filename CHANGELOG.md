@@ -132,6 +132,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Network graph is saved as graph.html in that folder, without the nGraph folder
 	- Engine status shows ✕ and the reason when a source fails (HTTP error, unreachable, invalid response)
 	- AlienVault and DNSDumpster use their API with a free key (ALIENVAULT_API, DNSDUMPSTER_API)
+	- Added sources that need no API key: CrtName (crt.name), THC (ip.thc.org), Hexawatch
 	- Bundled binaries in lib/bin are used directly when a tool is not installed
  - Fixing
 	- jq parse errors on sources that answer with an error page
@@ -140,6 +141,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- httpx plugin picked the CLI of the Python HTTPX library
 	- Missing file error when no url has a parameter
 	- RapidDNS always returned 0 subdomains
+	- Webarchive counted the lines of an error page as subdomains
 	- Network graph with pyvis 0.3
 	- Old IP, ASN and takeover lookup results were mixed in when scanning again on the same day
 	- -o/--outfile removed the results of other domains scanned on the same date
