@@ -336,7 +336,8 @@ ARG_PARS_LIST() {
   rm -f "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}" \
     "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DB_ASN}" \
     "${OUT}/${DOMAIN}/${DATE_LOG}/takeover/${RESULT_DNSLOOKUP}"
-  sed 's/\*\.//g' ${OUT}/*.log | grep -e "${DOMAIN}" | sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}
+  # A source can return a name with a space in it, the next steps would read it as two names
+  sed 's/\*\.//g; s/[[:space:]]*$//' ${OUT}/*.log | grep -e "${DOMAIN}" | grep -E '^[[:alnum:]_.-]+$' | sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}
   rm -r ${OUT}/*.log >/dev/null 2>&1 ##REMOVE LOG
 
   if [[ -f ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} ]]; then

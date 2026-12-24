@@ -61,7 +61,8 @@ net.force_atlas_2based(gravity=-500, damping=2.0, overlap=5.0)
 
 
 try:
-    domain_data = yaml.safe_load(open(args.file)) or {}
+    # BaseLoader reads everything as text, a name like 9 would become a number that pyvis can not handle
+    domain_data = yaml.load(open(args.file), Loader=yaml.BaseLoader) or {}
 except:
     print("ERROR: File Is Not In Valid Yaml")
     exit(-1)
@@ -81,6 +82,8 @@ report_path = up(args.file)
 output_file = "{}/graph.html".format(report_path)
 
 # net.show() is only for Jupyter notebook since pyvis 0.3, outside of it there is no template to render.
+# Generate it first, an error must not leave an empty graph.html behind.
+html = net.generate_html(notebook=False)
 with open(output_file, "w", encoding="utf-8") as f:
-    f.write(net.generate_html(notebook=False))
+    f.write(html)
 print("\t- {}".format(relpath(output_file)))

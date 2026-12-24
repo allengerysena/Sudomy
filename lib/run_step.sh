@@ -8,14 +8,17 @@
 #-------------------------------------------------------------#
 
 SKIP=false
-LAST_INTERRUPT=-10
+LAST_INTERRUPT=-9000000
 
 # Called on Ctrl+C. The terminal also sends it to the running tools, so they
 # stop by themselves and the step goes on with the results it already has.
 # A loop in a plugin has to check it: [[ ${SKIP} == true ]] && break
 ON_INTERRUPT() {
-  ((SECONDS - LAST_INTERRUPT <= 2)) && STOP_SCAN
-  LAST_INTERRUPT=${SECONDS}
+  # Twice means within one second, a later Ctrl+C is meant for the next step
+  local now=${EPOCHREALTIME:-${SECONDS}.000000} # microseconds, older versions of bash only know the seconds
+  now=${now/[.,]/}
+  ((now - LAST_INTERRUPT <= 1000000)) && STOP_SCAN
+  LAST_INTERRUPT=${now}
   SKIP=true
   # RUN_SOURCES shows the message below its list
   [[ ${SOURCES_RUNNING} != true ]] && SKIP_MESSAGE
@@ -96,6 +99,10 @@ RUN_SOURCES() {
   done
   [[ -n "${STATUS_DIR}" ]] && rm -r "${STATUS_DIR}"
   STATUS_DIR="" SOURCES_RUNNING=false
-  [[ ${SKIP} == true ]] && SKIP_MESSAGE
+  [[ ${SKIP} == true ]] && {
+    SKIP_MESSAGE
+    # Ctrl+C is ignored while the lists are merged after this, leave time for the second one
+    sleep 1
+  }
   SKIP=false
 }

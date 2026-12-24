@@ -82,13 +82,15 @@ function exec_httpstatus() {
 	## Cleaning Log Files ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE}
 	rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1 ##Cleaning old results
 
-	for SUB_CODE_CHECK in $(## GET Status Code from list of domains valid working http and https servers.
-		cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE}
-	); do
-		# The time limit is for a server that accepts the connection but never finishes the answer
-		RESPONSE=$(curl --write-out %{http_code} --silent --connect-timeout 10 --max-time 30 --output /dev/null ${SUB_CODE_CHECK})
-		[[ ${SKIP} == true ]] && break
-
+	## GET Status Code from list of domains valid working http and https servers.
+	# THREADS_STATUS_CODE requests run at the same time, a result is shown as soon as it is known.
+	# The time limit is for a server that accepts the connection but never finishes the answer.
+	# Ctrl+C stops the requests, the loop still saves the results it already got
+	xargs -r -d '\n' -P "${THREADS_STATUS_CODE:-50}" -I {} \
+		curl --write-out '%{http_code} {}\n' --silent --connect-timeout 10 --max-time 30 --output /dev/null {} \
+		<${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} 2>/dev/null | {
+	trap '' INT
+	while read -r RESPONSE SUB_CODE_CHECK; do
 		if [[ ${RESPONSE} == 000 ]]; then
 			INFO="Not-responding"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${BOLD}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
@@ -257,8 +259,13 @@ function exec_httpstatus() {
 			INFO="ServerError:HTTPv-Not-Support"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${RED}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
 			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
+		else # A code that is not in this list, like 308, 429 or 522
+			INFO="Other"
+			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${BOLD}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"
+			echo -e "${SUB_CODE_CHECK} ${RESPONSE} ${INFO}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 		fi
 	done
+	}
 
 	#make output more pretty
 	touch ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} # No result when the step is skipped at once

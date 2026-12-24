@@ -135,6 +135,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Added sources that need no API key: CrtName (crt.name), THC (ip.thc.org), Hexawatch
 	- Bundled binaries in lib/bin are used directly when a tool is not installed
 	- Ctrl+C skips the running step, keeps its results and goes on with the next step, twice stops the scan
+	- Status code check sends 50 requests at the same time, httpx uses 100 threads (THREADS_* in sudomy.conf)
 	- Live status of every source while the sources are running, -s runs the sources at the same time
  - Fixing
 	- jq parse errors on sources that answer with an error page
@@ -145,6 +146,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- RapidDNS always returned 0 subdomains
 	- Webarchive counted the lines of an error page as subdomains
 	- Resolver and ping sweep never finished on a long list, they now show and save every result at once
+	- A name with a space in it from a source broke the network graph and ended up in the IP address list
+	- Status code check left out codes it did not know, like 308, 429 and 522
 	- Status code check waited forever for a server that does not finish its answer (limit 30 seconds)
 	- Hackertarget counted its error message as a subdomain
 	- Hackertarget, RapidDNS, VirusTotal and Shodan were shown as ✓ when the request failed
