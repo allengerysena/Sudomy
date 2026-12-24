@@ -46,6 +46,7 @@ function exec_extract_params() {
 				>${OUT_PARAM_URL_PARSING}
 		: >${OUT}/${RESULT_EXTRACT_PARAM} # Stays empty when no url has a parameter
 		for i in $(cat ${OUT_PARAM_URL_PARSING}); do
+			[[ ${SKIP} == true ]] && break
 			URL="${i}"
 			LIST_DOM=(${URL//[=&]/=FUZZ&})
 			#echo "${URL}"

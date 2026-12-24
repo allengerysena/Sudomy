@@ -49,11 +49,16 @@ function exec_takeover() {
 			#COUNT_CNAME=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} | wc -l)
 			#echo -e  "${RESET}\t- Found${RESET}${DPADDING}\t\t[${GREEN}${COUNT_CNAME}${RESET}] "
 
+			# Skipped with Ctrl+C, the CNAME results are saved
+			[[ ${SKIP} == true ]] && return
+
 			# Cheking DNSLOOK UP
 			parallel -j 20 host {1} {2} :::: ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} ::: 8.8.8.8 1.1.1.1 8.8.4.4 >>${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_DNSLOOKUP}
 
 			# Parsing NXDOMAIN
 			cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_DNSLOOKUP} | grep "NXDOMAIN" | awk '{print $2" "$7}' >${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_NXDOMAIN}
+
+			[[ ${SKIP} == true ]] && return
 
 			# Running to check TakeOVer
 			which ${_SUBJACK} >/dev/null
@@ -62,6 +67,7 @@ function exec_takeover() {
 				${_SUBJACK} -w ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} -timeout 30 -ssl -o ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RAW_RESULT_TAKEOVER} -c ${LIB_SJACK} -v 3 | sed -e 's/^/\t- /'
 
 				# Pars the output
+				touch ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RAW_RESULT_TAKEOVER}
 				cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RAW_RESULT_TAKEOVER} | tr '[\]' '- ' >${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_TAKEOVER}
 				rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RAW_RESULT_TAKEOVER}
 			else
@@ -69,7 +75,7 @@ function exec_takeover() {
 			fi
 		else
 			echo -e "${YELLOW}\t- ${RESET}CNAME resv not found in subdomains"
-			rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw
+			rm -rf ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw
 		fi
 
 	else

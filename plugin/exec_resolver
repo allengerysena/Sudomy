@@ -21,24 +21,15 @@ function exec_resolver() {
 	cat "${_SUBDOMAINS_FILE}" | sed 's/  - //g' | grep -v '\[' | sort -u >"${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt"
 	cat "${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt" >"${_SUBDOMAINS_FILE}"
 	_exec_resolver="lib/resolver/exec_resolver.py"
+	: >resolver_ips.txt # Remove what a stopped scan left behind
 	python3 ${_exec_resolver} "${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt"
+	RESOLVER_IPS="${OUT}/${DOMAIN}/${DATE_LOG}/resolver_ips.txt"
+	mv resolver_ips.txt "${RESOLVER_IPS}"
 
-	if [ -f resolver_ips.txt ]; then
-		mv resolver_ips.txt "${OUT}/${DOMAIN}/${DATE_LOG}/resolver_ips.txt"
-		RESOLVER_IPS="${OUT}/${DOMAIN}/${DATE_LOG}/resolver_ips.txt"
-	else
-		RESOLVER_IPS="resolver_ips.txt"
-	fi
-
-	while read line; do
-		domain=$(echo "$line" | awk '{print $1}')
-		ip=$(echo "$line" | awk '{print $2}')
-		if [[ -n "${ip}" ]]; then
-			echo -e "${domain} = ${ip} " | tee -a "${OUT}/${DOMAIN}/${DATE_LOG}/${TMP_RESOLV}" &>/dev/null
-			echo -e "${ip}" | tee -a "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}" &>/dev/null
-			echo -e "${domain} ${ip} " | tee -a "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUB_TABLE}" &>/dev/null
-		fi
-	done <${RESOLVER_IPS}
+	# Only the subdomains that have an IP address
+	awk 'NF > 1 {print $1" = "$2" "}' "${RESOLVER_IPS}" >"${OUT}/${DOMAIN}/${DATE_LOG}/${TMP_RESOLV}"
+	awk 'NF > 1 {print $2}' "${RESOLVER_IPS}" >>"${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}"
+	awk 'NF > 1 {print $1" "$2" "}' "${RESOLVER_IPS}" >"${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUB_TABLE}"
 
 	#Resolver IP = Subdomain {pars} Into YAML File
 	awk '{ if (a[$3]) a[$3] = a[$3]"\n - "$1; else a[$3]=":\n - "$1;} END { for (i in a) print i,a[i]}' <${OUT}/${DOMAIN}/${DATE_LOG}/${TMP_RESOLV} | sed -e 's/\s:/:/g' >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUB_RESOLVER}

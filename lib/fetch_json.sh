@@ -7,13 +7,24 @@
 #  MIT License ~ http://opensource.org/licenses/MIT           #
 #-------------------------------------------------------------#
 
-# SOURCE_STATUS <label> [error]
-# Print the status line of a source: ✓, or ✕ and the reason.
-SOURCE_STATUS() {
+# STATUS_LINE <label> [error]
+# Set ROW to the status line of a source: ✓, or ✕ and the reason.
+STATUS_LINE() {
   if [[ -z "${2}" ]]; then
-    printf "    ${YELLOW}⍥${RESET}  %-33s[${GREEN} ✓ ${RESET}]\n" "${1}"
+    printf -v ROW "    ${YELLOW}⍥${RESET}  %-33s[${GREEN} ✓ ${RESET}]" "${1}"
   else
-    printf "    ${YELLOW}⍥${RESET}  %-33s[${RED} ✕ ${RESET}] %s\n" "${1}" "${2}"
+    printf -v ROW "    ${YELLOW}⍥${RESET}  %-33s[${RED} ✕ ${RESET}] %s" "${1}" "${2}"
+  fi
+}
+
+# SOURCE_STATUS <label> [error]
+# Report the result of a source, to the live list of RUN_SOURCES or as a line.
+SOURCE_STATUS() {
+  if [[ -n "${STATUS_DIR}" ]]; then
+    printf '%s' "${2}" >"${STATUS_DIR}/.${1}" && mv "${STATUS_DIR}/.${1}" "${STATUS_DIR}/${1}"
+  else
+    STATUS_LINE "${1}" "${2}"
+    printf '%s\n' "${ROW}"
   fi
 }
 
@@ -36,7 +47,17 @@ FETCH_JSON() {
     --retry "${FETCH_RETRY:-2}" --retry-delay 3 --retry-max-time 60 \
     --output "${file}" --write-out '%{http_code}' "$@")
 
-  if [[ "${code}" == 000 ]]; then
+  if [[ $? == 130 ]]; then
+    # Ctrl+C: keep the complete lines of a plain text list
+    FETCH_ERROR="skipped"
+    if [[ "${FETCH_TYPE}" == text ]]; then
+      [[ -n "$(tail -c 1 "${file}")" ]] && sed -i '$d' "${file}"
+      grep -aF "${DOMAIN}" "${file}" | grep -av '^[[:space:]]*<' >"${file}.part"
+      mv "${file}.part" "${file}"
+      [[ -n "${label}" ]] && SOURCE_STATUS "${label}" "${FETCH_ERROR}"
+      return 1
+    fi
+  elif [[ "${code}" == 000 ]]; then
     FETCH_ERROR="unreachable"
   elif [[ "${code}" != 2?? && "${code}" != "${FETCH_ALLOW:-none}" ]]; then
     FETCH_ERROR="HTTP ${code}"

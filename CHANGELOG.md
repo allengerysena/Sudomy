@@ -134,6 +134,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- AlienVault and DNSDumpster use their API with a free key (ALIENVAULT_API, DNSDUMPSTER_API)
 	- Added sources that need no API key: CrtName (crt.name), THC (ip.thc.org), Hexawatch
 	- Bundled binaries in lib/bin are used directly when a tool is not installed
+	- Ctrl+C skips the running step, keeps its results and goes on with the next step, twice stops the scan
+	- Live status of every source while the sources are running, -s runs the sources at the same time
  - Fixing
 	- jq parse errors on sources that answer with an error page
 	- UrlScan and CommonCrawl request url, Spyse loop on empty response
@@ -142,6 +144,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Missing file error when no url has a parameter
 	- RapidDNS always returned 0 subdomains
 	- Webarchive counted the lines of an error page as subdomains
+	- Resolver and ping sweep never finished on a long list, they now show and save every result at once
+	- Status code check waited forever for a server that does not finish its answer (limit 30 seconds)
 	- Hackertarget counted its error message as a subdomain
 	- Hackertarget, RapidDNS, VirusTotal and Shodan were shown as ✓ when the request failed
 	- Network graph with pyvis 0.3

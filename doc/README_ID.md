@@ -36,6 +36,7 @@ Sudomy adalah alat bantu subdomain enumeration, dibuat menggunakan bash script, 
 - Melakukan port scanning dari alamat IP subdomain/virtualhost yang telah ditemukan
 - Melakukan pengujian serangan Subdomain TakeOver
 - Output laporan dalam format HTML atau CSV
+- Lewati proses yang sedang berjalan dengan Ctrl+C, hasil yang sudah didapat tetap disimpan (Ctrl+C dua kali menghentikan scan)
 
 ## Cara Kerja
 Sudomy menggunakan library cURL untuk mendapatkan HTTP Response Body pada situs pihak ketiga serta melakukan regex (regular expression) untuk kemudian menyusun daftar subdomain. Proses ini dilakukan secara multipengolahan (multiprocessing) sehingga  subdomain yang ditemukan lebih cepat dan banyak

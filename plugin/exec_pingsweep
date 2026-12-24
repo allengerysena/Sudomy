@@ -27,6 +27,6 @@ function exec_pingsweep() {
     RESULT_FILE="${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_PINGSWEEP}"
     FINAL_RESULT_FILE="${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_PINGSWEEP}"
     _domain_sweep="lib/domain_ping_sweep/domain_sweep.py"
-    python3 ${_domain_sweep} ${SUBDOMAINS_FILE} | tee ${RESULT_FILE}
+    python3 ${_domain_sweep} ${SUBDOMAINS_FILE} | tee -i ${RESULT_FILE}
     cat ${RESULT_FILE} | awk '{print $4}' >${FINAL_RESULT_FILE}
 }

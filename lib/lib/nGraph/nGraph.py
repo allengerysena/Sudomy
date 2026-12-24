@@ -1,3 +1,8 @@
+import signal
+
+# Ctrl+C skips this step in sudomy, stop without a traceback
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
 import json
 import yaml
 import argparse

@@ -93,6 +93,9 @@ goHelp() {
   echo -e "${PADDING}${BOLD}    ${RESET} --no-probe\t Do not perform httprobe "
   echo -e "${PADDING}${BOLD}    ${RESET} --html${DPADDING} Make report output into HTML "
   echo -e "${PADDING}${BOLD}    ${RESET} --graph${DPADDING} Network Graph Visualization"
+  echo -e "\n${BOLD}While scanning:${RESET}"
+  echo -e "${PADDING}${BOLD}Ctrl+C${RESET}${DPADDING} Skip the running step, keep its results and go on with the next step"
+  echo -e "${PADDING}${BOLD}Ctrl+C twice${RESET}\t Stop the scan"
   echo -e "\n${BOLD}Sources:${RESET}"
   echo -e "${PADDING}${YELLOW}+${RESET} Shodan${DPADDING} http://developer.shodan.io"
   echo -e "${PADDING}${YELLOW}+${RESET} VirusTotal${PADDING}\t https://www.virustotal.com"
@@ -351,6 +354,7 @@ ARG_PARS_LIST() {
 ## Selecting the good third-party sites, the enumeration process can be optimized
 
 source lib/fetch_json.sh
+source lib/run_step.sh
 source ${Engine_Shodan}
 source ${Engine_VirusTotal}
 source ${Engine_Certspotter}
@@ -428,6 +432,7 @@ command -v ${_SUBJACK} >/dev/null 2>&1 || {
 
 echo -e "\n${BOLD}[${LBLUE}*${RESET}${BOLD}]${RESET} Load target domain: ${LGREEN}${DOMAIN}${RESET}  "
 echo -e "${BOLD}${PADDING}${PADDING}-${RESET}${BOLD}${RESET} ${LGREEN}starting${RESET} scanning @ ${current_date_time} "
+echo -e "${BOLD}${PADDING}${PADDING}-${RESET} press Ctrl+C to skip the running step, twice to stop the scan"
 echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Running & Checking source to be used  "
 echo -e "---------------------------------------------\n"
 
@@ -443,138 +448,27 @@ echo -e "---------------------------------------------\n"
 #SECURITY_TRAILS      ##  http://securitytrails.com/
 #HACKERTARGET         ##  https://api.hackertarget.com/
 
-if [[ ${SOURCE} == true ]]; then
-  for arr in $(echo ${LIST} | tr "," "\n" | tr '[:upper:]' '[:lower:]'); do
-    eval "${arr}=true"
+# name for -s | label on the screen | function
+SOURCE_LIST="shodan:Shodan:SHODAN webarchive:Webarchive:WEBARCHIVE dnsdumpster:Dnsdumpster:DNSDUMPSTER
+  virustotal:Virustotal:VIRUSTOTAL certspotter:Certspotter:CERTSPOTTER crtsh:Certsh:CERTSH
+  securitytrails:Securitytrails:SECURITY_TRAILS hackertarget:Hackertarget:HACKERTARGET rapiddns:RapidDNS:RAPIDDNS
+  alienvault:AlienVault:ALIENVAULT commoncrawl:CommonCrawl:COMMONCRAWL urlscan:UrlScan:URLSCAN
+  crtname:CrtName:CRTNAME thc:THC:THC hexawatch:Hexawatch:HEXAWATCH"
+
+# From here Ctrl+C skips what is running, see lib/run_step.sh
+trap ON_INTERRUPT INT
+
+if [[ ${SOURCE} != none ]]; then
+  LIST=",$(echo "${LIST}" | tr '[:upper:]' '[:lower:]'),"
+  args_source=()
+  for i in ${SOURCE_LIST}; do
+    [[ ${SOURCE} == false || ${LIST} == *",${i%%:*},"* ]] && args_source+=("${i#*:}")
   done
-  [[ ${shodan} == true ]] && {
-    SHODAN
-    if [[ -f ${OUT_SHODAN} ]]; then
-      COUNT=$(cat ${OUT_SHODAN} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-  [[ ${virustotal} == true ]] && {
-    VIRUSTOTAL
-    if [[ -f ${OUT_VIRUSTOTAL} ]]; then
-      COUNT=$(cat ${OUT_VIRUSTOTAL} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-  [[ ${certspotter} == true ]] && {
-    CERTSPOTTER
-    if [[ -f ${OUT_CERTSPOTTER} ]]; then
-      COUNT=$(cat ${OUT_CERTSPOTTER} | sort -u | wc -l)
-      # echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${hackertarget} == true ]] && {
-    HACKERTARGET
-    if [[ -f ${OUT_HACKERTARGET} ]]; then
-      COUNT=$(cat ${OUT_HACKERTARGET} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${crtsh} == true ]] && {
-    CERTSH
-    if [[ -f ${OUT_CRTSH} ]]; then
-      COUNT=$(cat ${OUT_CRTSH} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${dnsdumpster} == true ]] && {
-    DNSDUMPSTER
-    if [[ -f ${OUT_DNSDUMPSTER} ]]; then
-      COUNT=$(cat ${OUT_DNSDUMPSTER} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${webarchive} == true ]] && {
-    WEBARCHIVE
-    if [[ -f ${OUT_WEBARCHIVE} ]]; then
-      COUNT=$(cat ${OUT_WEBARCHIVE} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${securitytrails} == true ]] && {
-    SECURITY_TRAILS
-    if [[ -f ${OUT_STRAILS} ]]; then
-      COUNT=$(cat ${OUT_STRAILS} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${rapiddns} == true ]] && {
-    RAPIDDNS
-    if [[ -f ${OUT_RAPIDDNS} ]]; then
-      COUNT=$(cat ${OUT_RAPIDDNS} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${alienvault} == true ]] && {
-    ALIENVAULT
-    if [[ -f ${OUT_ALIENVAULT} ]]; then
-      COUNT=$(cat ${OUT_ALIENVAULT} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${commoncrawl} == true ]] && {
-    COMMONCRAWL
-    if [[ -f ${OUT_COMMONCRAWL} ]]; then
-      COUNT=$(cat ${OUT_COMMONCRAWL} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${urlscan} == true ]] && {
-    URLSCAN
-    if [[ -f ${OUT_URLSCAN} ]]; then
-      COUNT=$(cat ${OUT_URLSCAN} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${crtname} == true ]] && {
-    CRTNAME
-    if [[ -f ${OUT_CRTNAME} ]]; then
-      COUNT=$(cat ${OUT_CRTNAME} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${thc} == true ]] && {
-    THC
-    if [[ -f ${OUT_THC} ]]; then
-      COUNT=$(cat ${OUT_THC} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${hexawatch} == true ]] && {
-    HEXAWATCH
-    if [[ -f ${OUT_HEXAWATCH} ]]; then
-      COUNT=$(cat ${OUT_HEXAWATCH} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-elif
-
-  [[ ${SOURCE} == false ]]
-then
-  args_source=(SHODAN WEBARCHIVE DNSDUMPSTER VIRUSTOTAL CERTSPOTTER CERTSH SECURITY_TRAILS HACKERTARGET RAPIDDNS ALIENVAULT COMMONCRAWL URLSCAN CRTNAME THC HEXAWATCH)
-  for i in "${!args_source[@]}"; do
-    "${args_source[i]}" &
-  done
-  wait
+  RUN_SOURCES "${args_source[@]}"
 fi
+
+# Merging the results only takes a moment, Ctrl+C would lose them
+trap '' INT
 
 echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Get & Count subdomain total From source   "
 echo -e "---------------------------------------------\n"
@@ -788,6 +682,8 @@ else
   ARG_PARS_LIST
 fi
 
+trap ON_INTERRUPT INT
+
 ## Calling Plugin
 ## Configuration plugin on plugins/exec_[name_plugin]
 
@@ -797,7 +693,7 @@ fi
 if [[ ${PLUGIN_HTTPROBE} == true ]]; then
   #_HTTPROBE=httprobe
   source ${APP_HTTPROBE}
-  exec_httprobe
+  RUN_STEP exec_httprobe
 fi
 
 # Bruteforce Subdomain Using Gobuster
@@ -805,14 +701,14 @@ fi
 
 if [[ ${PLUGIN_GOBUSTER} == true ]]; then
   source ${APP_GOBUSTER}
-  exec_gobuster
+  RUN_STEP exec_gobuster
 fi
 
 # Test based on Ping Sweep and/or by getting HTTP status code.
 
 if [[ ${PLUGIN_PING_SWEEP} == true ]]; then
   source ${APP_PINGSWEEP}
-  exec_pingsweep
+  RUN_STEP exec_pingsweep
 fi
 
 # Ddetect virtualhost (several subdomains which resolve to single IP Address
@@ -820,18 +716,18 @@ fi
 if [[ ${PLUGIN_RESOLV_SD} == true ]]; then
 
   source ${APP_RESOLVER}
-  exec_resolver
+  RUN_STEP exec_resolver
 fi
 
 # Get status codes, response from domain list
 if [[ ${PLUGIN_STATUS_CODE} == true ]]; then
   source ${APP_HTTPSTATUS}
-  exec_httpstatus
+  RUN_STEP exec_httpstatus
 fi
 
 if [[ ${PLUGIN_DNSX} == true ]]; then
   source ${APP_DNSX}
-  exec_dnsx
+  RUN_STEP exec_dnsx
 fi
 
 # PLUGIN_CFCHECK=true
@@ -841,12 +737,12 @@ fi
 if [[ ${PLUGIN_CFCHECK} == true ]]; then
   if [[ ${PLUGIN_DNSX} == true ]]; then
     source ${APP_CFCHECK}
-    exec_cfcheck
+    RUN_STEP exec_cfcheck
   else
     source ${APP_DNSX}
     source ${APP_CFCHECK}
-    exec_dnsx
-    exec_cfcheck
+    RUN_STEP exec_dnsx
+    RUN_STEP exec_cfcheck
   fi
 fi
 
@@ -856,14 +752,14 @@ fi
 # For Example sudomy -d example.com -cF -nT
 if [[ ${PLUGIN_NMAP_PORTS} == true ]]; then
   source ${APP_NMAPTOP}
-  exec_nmaptop
+  RUN_STEP exec_nmaptop
 
 fi
 
 # Plugin to check Title,Status Code, Lenght
 if [[ ${PLUGIN_HTTPX} == true ]]; then
   source ${APP_HTTPX}
-  exec_httpx
+  RUN_STEP exec_httpx
 fi
 
 # Explain about IP DB_PORT
@@ -874,7 +770,7 @@ fi
 if [[ ${PLUGIN_DB_PORT} == true ]]; then
   ## Cleaning Log Files ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS}
   source ${APP_DBPORT}
-  exec_dbport
+  RUN_STEP exec_dbport
 fi
 
 # Plugin for Extract parameter from URL (--extract-params/-ep)
@@ -885,7 +781,7 @@ fi
 
 if [[ ${PLUGIN_EXTRACT_PARAMS} == true ]]; then
   source ${APP_EXTRACT_PARAMS}
-  exec_extract_params
+  RUN_STEP exec_extract_params
   echo ""
 fi
 
@@ -895,7 +791,7 @@ fi
 # Subdomain TakeOver Vulnerabilty Scanner
 if [[ ${PLUGIN_TAKEOVER} == true ]]; then
   source ${APP_TAKEOVER}
-  exec_takeover
+  RUN_STEP exec_takeover
 fi
 
 # Identify technology on websites
@@ -904,7 +800,7 @@ if [[ ${APPS_IDENTIFIER} == true ]]; then
   # Default running Apps Identifier (wappalyzer)
   if [[ -z ${LIST_API} ]]; then
     source ${APP_WAPPALYZER}
-    exec_wappalyzer
+    RUN_STEP exec_wappalyzer
   else
     for arr_apps in $(echo ${LIST_API} | tr "," "\n" | tr '[:upper:]' '[:lower:]'); do
       eval "${arr_apps}=true"
@@ -912,12 +808,12 @@ if [[ ${APPS_IDENTIFIER} == true ]]; then
     # Execution The Plugin (Choice Manual)
     [[ ${wappalyzer} == true ]] && {
       source ${APP_WAPPALYZER}
-      exec_wappalyzer
+      RUN_STEP exec_wappalyzer
     }
     # Running Webanalyze
     [[ ${webanalyze} == true ]] && {
       source ${APP_WEBANALYZE}
-      exec_webanalyze
+      RUN_STEP exec_webanalyze
     }
   fi
 fi
@@ -925,7 +821,7 @@ fi
 # WebSocket Connection Check
 if [[ ${PLUGIN_WEBSOCKET} == true ]]; then
   source ${APP_WEBSOCKET}
-  exec_websocket
+  RUN_STEP exec_websocket
 fi
 
 # Generate wordlist based on collecting url resources (wayback,urlscan,commoncrawl)
@@ -936,14 +832,14 @@ fi
 if [[ ${PLUGIN_WORDLISTS} == true ]]; then
   if [[ ${PLUGIN_EXTRACT_PARAMS} == true ]]; then
     source ${APP_WORDLISTS}
-    exec_wordlists
+    RUN_STEP exec_wordlists
   else
     source ${APP_EXTRACT_PARAMS}
-    exec_extract_params
+    RUN_STEP exec_extract_params
     echo ""
 
     source ${APP_WORDLISTS}
-    exec_wordlists
+    RUN_STEP exec_wordlists
   fi
 fi
 
@@ -953,13 +849,13 @@ fi
 if [[ ${PLUGIN_NGRAPH} == true ]]; then
   if [[ ${PLUGIN_RESOLV_SD} == true ]]; then
     source ${APP_GRAPH}
-    exec_ngraph
+    RUN_STEP exec_ngraph
   else
     source ${APP_RESOLVER}
-    exec_resolver
+    RUN_STEP exec_resolver
 
     source ${APP_GRAPH}
-    exec_ngraph
+    RUN_STEP exec_ngraph
   fi
 fi
 
@@ -980,6 +876,9 @@ if [[ ${SLACK} == true ]]; then
     echo -e "${PADDING}${RED}${PADDING}!${PADDING}${RESET}WEBHOOK URL Required, settings on slack.conf${RESET}\n"
   fi
 fi
+
+# The rest only writes the report, do not interrupt it
+trap '' INT
 
 # Load template for reporting
 source lib/template/_template

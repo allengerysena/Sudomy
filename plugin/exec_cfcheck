@@ -17,7 +17,7 @@ function exec_cfcheck() {
               echo -e "---------------------------------------------\n"
               echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute ${RESET}\n"
 
-              cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} | ${_CFCHECK} -d | tee ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK} | sed -e 's/^/\t - /'
+              cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} | ${_CFCHECK} -d | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK} | sed -e 's/^/\t - /'
        else
               echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Check an IP is Owned by Cloudflare  "
               echo -e "---------------------------------------------\n"

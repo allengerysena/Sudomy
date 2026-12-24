@@ -15,12 +15,8 @@ function exec_httprobe() {
    if [[ "$?" -eq "0" ]]; then
       echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Probe subdomain for working on http/https   "
       echo -e "---------------------------------------------\n"
-      cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} &
-
-      #Print
-
-      cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} | sed -e 's/^/\t - /'
-      wait
+      # Print and save every result as soon as it is known
+      cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | sed -e 's/^/\t - /'
       COUNT=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | wc -l)
       echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Total ${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]\n"
       #cat ${OUT_GOBUSTER} | awk '{print $2}' > ${RESULT_GOBUSTER} ; rm -rf ${OUT_GOBUSTER}

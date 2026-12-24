@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-import multiprocessing
-import os
 import re
-import subprocess
+import signal
 import sys
+
+# Ctrl+C skips this step in sudomy: stop at once, every result is already saved
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import pydig
 
@@ -23,7 +26,7 @@ PADDING="  "
 ip_regex = "^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$"
 
 def print_live(text):
-    print(f"{PADDING}{YELLOW}{PADDING}⍥{PADDING}{RESET}[{GREEN}RESOLVER{RESET}]\t{text}")
+    print(f"{PADDING}{YELLOW}{PADDING}⍥{PADDING}{RESET}[{GREEN}RESOLVER{RESET}]\t{text}", flush=True)
 
 def cyan(text):
     print('\033[36m {} \033[0m'.format(text))
@@ -41,46 +44,16 @@ def write_domain_ip(domain):
         ip_addr = str(domain).split(" ")[1]
         fh.writelines(f"{domain_name} {ip_addr}\n")
 
-def resolver(job_q, results_q):
-    DEVNULL = open(os.devnull, 'w')
-    while True:
-        domain = job_q.get()
-        if domain is None: break
-        try:
-            resolve = pydig.Resolver(executable='/usr/bin/dig', nameservers=['1.1.1.1', '1.0.0.1'], additional_args=['+time=10'])
-            _ip = resolve.query(domain, 'A')
-            if len(_ip) >= 1:
-                ips = validate_ips(_ip)
-                if len(ips) >= 1:
-                    ip = ips[0]
-                else:
-                    ip = ""
-            else:
-                ip = ""
-            results_q.put(domain + f" {ip}")
-        except:
-            pass
+def resolver(domain):
+    resolve = pydig.Resolver(executable='/usr/bin/dig', nameservers=['1.1.1.1', '1.0.0.1'], additional_args=['+time=10'])
+    ips = validate_ips(resolve.query(domain, 'A'))
+    return f"{domain} {ips[0] if ips else ''}"
+
 if __name__ == '__main__':
     domains = get_lines(str(sys.argv[1]))
-    if len(domains) > 255:
-        pool_size = 255
-    else:
-        pool_size = len(domains)
-    jobs = multiprocessing.Queue()
-    results = multiprocessing.Queue()
-    pool = [
-        multiprocessing.Process(target=resolver, args=(jobs, results))
-        for i in range(pool_size)
-    ]
-    for p in pool:
-        p.start()
-    for i in domains:
-        jobs.put(str(i))
-    for p in pool:
-        jobs.put(None)
-    for p in pool:
-        p.join()
-    while not results.empty():
-        domain = results.get()
-        print_live(domain)
-        write_domain_ip(domain)
+    with ThreadPoolExecutor(max_workers=max(1, min(255, len(domains)))) as pool:
+        # Print and save every result as soon as it is known
+        for job in as_completed([pool.submit(resolver, i) for i in domains]):
+            if job.exception() is None:
+                write_domain_ip(job.result())
+                print_live(job.result())

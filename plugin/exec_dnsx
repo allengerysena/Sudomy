@@ -21,9 +21,12 @@ function exec_dnsx() {
         echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute ${RESET}\n"
         # Output: "subdomain ip", one line for each A record
         # Without </dev/null dnsx waits for stdin when it is not a terminal (cron, CI, pipe)
-        ${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -t 50 -a -resp -silent </dev/null |
+        # The raw file keeps the results when dnsx is skipped with Ctrl+C
+        ${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -t 50 -a -resp -silent </dev/null >${OUT}/${DOMAIN}/${DATE_LOG}/dnsx.raw
+        cat ${OUT}/${DOMAIN}/${DATE_LOG}/dnsx.raw |
             sed -r 's/\x1B\[[0-9;]*m//g' | tr -d '[]' | awk '{print $1, $NF}' |
             sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX}
+        rm ${OUT}/${DOMAIN}/${DATE_LOG}/dnsx.raw
         cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | sed -e 's/^/\t - /'
 
         # Extract IP Resolver

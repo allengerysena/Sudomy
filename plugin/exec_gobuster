@@ -16,6 +16,7 @@ function exec_gobuster() {
               echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Running Bruterforce DNS: Gobuster    "
               echo -e "---------------------------------------------\n"
               ${_GOBUSTER} dns -d ${DOMAIN} --wildcard -qw ${_GOWORDLIST} -o ${OUT_GOBUSTER} | awk '{print $2}' | sed -e 's/^/\t - /'
+              touch ${OUT_GOBUSTER} # Does not exist when gobuster is skipped at once
               cat ${OUT_GOBUSTER} | awk '{print $2}' >${RESULT_GOBUSTER}
               rm -rf ${OUT_GOBUSTER}
        else

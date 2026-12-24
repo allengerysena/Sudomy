@@ -85,7 +85,9 @@ function exec_httpstatus() {
 	for SUB_CODE_CHECK in $(## GET Status Code from list of domains valid working http and https servers.
 		cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE}
 	); do
-		RESPONSE=$(curl --write-out %{http_code} --silent --output /dev/null ${SUB_CODE_CHECK})
+		# The time limit is for a server that accepts the connection but never finishes the answer
+		RESPONSE=$(curl --write-out %{http_code} --silent --connect-timeout 10 --max-time 30 --output /dev/null ${SUB_CODE_CHECK})
+		[[ ${SKIP} == true ]] && break
 
 		if [[ ${RESPONSE} == 000 ]]; then
 			INFO="Not-responding"
@@ -259,6 +261,7 @@ function exec_httpstatus() {
 	done
 
 	#make output more pretty
+	touch ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} # No result when the step is skipped at once
 	cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} | sed 's/ / ,/g' | column -t -s, >${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_HTTP_CODE}
 	rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTP_CODE} >/dev/null 2>&1
 }

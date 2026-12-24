@@ -44,6 +44,7 @@
 - Collecting Juicy URL & Extract URL Parameter ( Resource Default::WebArchive, CommonCrawl, UrlScanIO) 
 - Collect interesting path (api|.git|admin|etc), document (doc|pdf), javascript (js|node) and parameter
 - Define path for outputfile (specify an output file when completed) 
+- Skip the running step with Ctrl+C, its results so far are kept (Ctrl+C twice stops the scan)
 - Check an IP is Owned by Cloudflare 
 - Generate & make wordlist based on collecting url resources (wayback,urlscan,commoncrawl. To make that, we Extract All the paramater and path from our domain recon
 - Generate Network Graph Visualization Subdomain & Virtualhosts

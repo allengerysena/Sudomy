@@ -29,6 +29,7 @@ function exec_nmaptop() {
 		         for (j in result[i])
 		           printf ",%s", j ;
 		         print ""} }' | sed -e 's/,/\t/')
+			[[ ${SKIP} == true ]] && break
 
 			echo -e "${SUB_RESOLV} ${Open_Ports}" | tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_NMAP_HOSTS} >/dev/null 2>&1
 		done
