@@ -1,14 +1,10 @@
 # Shodan
 # URL :  http://developer.shodan.io
-# Example :
-#      - SHODAN_API="VGhpc1M0bXBsZWwKVGhmcGxlbAo"
-
 SHODAN_API=""
 
 # Virustotal
 # URL : https://www.virustotal.com/gui/
 VIRUSTOTAL=""
-
 
 # SecurityTrails
 # URL : https://securitytrails.com/
