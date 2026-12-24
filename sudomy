@@ -338,7 +338,6 @@ ARG_PARS_LIST() {
 
   if [[ -f ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} ]]; then
     COUNT=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Total ${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]\n"
     cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} |
       while read VERBOSE; do
         echo -e ${YELLOW}"\t - ${RESET}$VERBOSE"
