@@ -23,14 +23,14 @@ SOURCE_STATUS() {
 # "parse error: Invalid numeric literal". On any failure <file> is left empty,
 # FETCH_ERROR holds the reason and the return code is 1.
 # An empty <label> prints no status line. Set FETCH_ALLOW=<code> to accept one
-# extra HTTP status as a valid answer.
+# extra HTTP status as a valid answer, FETCH_RETRY=0 to never retry.
 FETCH_JSON() {
   local label="${1}" file="${2}" code
   shift 2
   FETCH_ERROR=""
 
   code=$(curl --silent --connect-timeout 15 --max-time 120 \
-    --retry 2 --retry-delay 3 --retry-max-time 60 \
+    --retry "${FETCH_RETRY:-2}" --retry-delay 3 --retry-max-time 60 \
     --output "${file}" --write-out '%{http_code}' "$@")
 
   if [[ "${code}" == 000 ]]; then

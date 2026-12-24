@@ -13,11 +13,12 @@ COMMONCRAWL(){
 local URL="https://index.commoncrawl.org/collinfo.json"
 local RESP=$(mktemp)
 local VERSION_DB_COMMONCRAWL
-  if FETCH_JSON "" "${RESP}" "${URL}"; then
+  # No retry: the index blocks an IP that sends too many requests
+  if FETCH_RETRY=0 FETCH_JSON "" "${RESP}" "${URL}"; then
     # The first entry is the latest index
     VERSION_DB_COMMONCRAWL=$(jq --raw-output '.[0]."cdx-api"' "${RESP}")
     # The index answers 404 when it has no capture of the domain
-    FETCH_ALLOW=404 FETCH_JSON "CommonCrawl" "${RESP}" "${VERSION_DB_COMMONCRAWL}?url=*.${DOMAIN}/*&output=json"
+    FETCH_RETRY=0 FETCH_ALLOW=404 FETCH_JSON "CommonCrawl" "${RESP}" "${VERSION_DB_COMMONCRAWL}?url=*.${DOMAIN}/*&output=json"
   else
     SOURCE_STATUS "CommonCrawl" "${FETCH_ERROR}"
   fi

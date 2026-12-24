@@ -10,10 +10,14 @@
 #-------------------------------------------------------------#
 
 ALIENVAULT(){
-local URL_AlienVault="https://otx.alienvault.com/api/v1/indicators/domain"
-local RESP=$(mktemp)
-  FETCH_JSON "AlienVault" "${RESP}" "${URL_AlienVault}/${DOMAIN}/passive_dns"
-  # Extract Subdomain
-    jq --raw-output '.passive_dns[]?.hostname' "${RESP}" | sort -u > ${OUT_ALIENVAULT}
-  rm -f "${RESP}"
+## Using API Key (free account)
+local RESP
+  if [[ ! -z "${ALIENVAULT_API}" ]];then
+    RESP=$(mktemp)
+    FETCH_JSON "AlienVault" "${RESP}" "https://otx.alienvault.com/api/v1/indicators/domain/${DOMAIN}/passive_dns" -H "X-OTX-API-KEY: ${ALIENVAULT_API}"
+      jq --raw-output '.passive_dns[]?.hostname? // empty' "${RESP}" | grep -F "${DOMAIN}" | sort -u > ${OUT_ALIENVAULT}
+    rm -f "${RESP}"
+  else
+    SOURCE_STATUS "AlienVault" "API key required"
+  fi
 }

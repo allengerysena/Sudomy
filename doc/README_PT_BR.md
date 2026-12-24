@@ -20,17 +20,9 @@
                 https://shodan.io
                 https://virustotal.com
                 https://crt.sh
-                https://www.binaryedge.io
                 https://securitytrails.com
                 https://sslmate.com/certspotter
-                https://censys.io
-                https://threatminer.org
-                http://dns.bufferover.run
                 https://hackertarget.com
-                https://www.entrust.com/ct-search/
-                https://www.threatcrowd.org
-                https://riddler.io
-                https://findsubdomains.com
                 https://rapiddns.io/
                 https://otx.alienvault.com/
                 https://index.commoncrawl.org/
@@ -130,7 +122,7 @@ docker run -v "${PWD}/output:/usr/lib/sudomy/output" -e "SHODAN_API=xxxx" -e "VI
 ```
 
 ### Pós-Instalação
-A chave da API é necessária antes da busca em sites terceiros, como por exemplo ```Shodan, Censys, SecurityTrails, Virustotal,``` e ```BinaryEdge```.
+A chave da API é necessária antes da busca em sites terceiros, como por exemplo ```Shodan, SecurityTrails, Virustotal,``` e ```AlienVault, DNSDumpster```.
 - A chave da API pode ser setada no arquivo sudomy.api.
 ```bash
 # Shodan
@@ -140,25 +132,22 @@ A chave da API é necessária antes da busca em sites terceiros, como por exempl
 
 SHODAN_API=""
 
-# Censys
-# URL : https://search.censys.io/register
-
-CENSYS_API=""
-CENSYS_SECRET=""
-
 # Virustotal
 # URL : https://www.virustotal.com/gui/
 VIRUSTOTAL=""
 
 
-# Binaryedge
-# URL : https://app.binaryedge.io/login
-BINARYEDGE=""
-
-
 # SecurityTrails
 # URL : https://securitytrails.com/
 SECURITY_TRAILS=""
+
+# AlienVault OTX (free account)
+# URL : https://otx.alienvault.com/
+ALIENVAULT_API=""
+
+# DNSDumpster (free account)
+# URL : https://dnsdumpster.com/developer/
+DNSDUMPSTER_API=""
 ```
 
 ## Uso
@@ -198,7 +187,7 @@ Optional Arguments:
        --html            Make report output into HTML 
 
 ```
-Para usar todas as 20 fontes de busca por servidores http or https:
+Para usar todas as 12 fontes de busca por servidores http or https:
 ```
 $ sudomy -d hackerone.com
 ```
@@ -248,7 +237,6 @@ Qualquer mudança importante neste projeto será documentada neste [arquivo](htt
 - [Tom Hudson](https://github.com/tomnomnom/) - Tomonomnom
 - [OJ Reeves](https://github.com/OJ/) - Gobuster
 - [Thomas D Maaaaz](https://github.com/maaaaz) - Webscreenshot
-- [christophetd](https://github.com/christophetd/censys-subdomain-finder) - Censys
 - [Daniel Miessler](https://github.com/danielmiessler/) - SecList
 - [EdOverflow](https://github.com/EdOverflow/) - can-i-take-over-xyz
 - [jerukitumanis](https://github.com/myugan) - Docker Maintainer

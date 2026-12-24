@@ -1,4 +1,3 @@
-censys
 future
 argparse
 pyvis>=0.3.2

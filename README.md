@@ -15,29 +15,19 @@
         - *Sudomy* utilize Gobuster tools because of its highspeed performance in carrying out DNS Subdomain Bruteforce attack (wildcard support). The wordlist that is used comes from combined SecList (Discover/DNS) lists which contains around 3 million entries
 
     - **Passive Method**
-        - By evaluating and **selecting** the **good** third-party sites/resources, the enumeration process can be **optimized**. More results will be obtained with less time required. *Sudomy* can collect data from these  well-curated 22 third-party sites:
+        - By evaluating and **selecting** the **good** third-party sites/resources, the enumeration process can be **optimized**. More results will be obtained with less time required. *Sudomy* can collect data from these  well-curated 12 third-party sites:
 
-				https://censys.io
 				https://developer.shodan.io
-				https://dns.bufferover.run
 				https://index.commoncrawl.org 
-				https://riddler.io 
 				https://api.certspotter.com
 				https://api.hackertarget.com 
-				https://api.threatminer.org
-				https://community.riskiq.com
 				https://crt.sh
 				https://dnsdumpster.com
-				https://docs.binaryedge.io
 				https://securitytrails.com
-				https://graph.facebook.com
 				https://otx.alienvault.com
 				https://rapiddns.io
-				https://spyse.com
 				https://urlscan.io
-				https://www.dnsdb.info
 				https://www.virustotal.com
-				https://threatcrowd.org
 				https://web.archive.org
 - Test the list of collected subdomains and probe for working http or https servers. This feature uses a third-party tool, [httprobe](https://github.com/tomnomnom/httprobe "httprobe").
 - Subdomain availability test based on Ping Sweep and/or by getting HTTP status code.
@@ -191,7 +181,7 @@ docker run -v "${PWD}/output:/usr/lib/sudomy/output" -e "SHODAN_API=xxxx" -e "VI
 ```
 
 ### Post Installation
-API Key is needed before querying on third-party sites, such as ```Shodan, Censys, SecurityTrails, Virustotal,``` and ```BinaryEdge```.
+API Key is needed before querying on third-party sites, such as ```Shodan, SecurityTrails, Virustotal,``` and ```AlienVault, DNSDumpster```.
 - The API key setting can be done in sudomy.api file.
 ```bash
 # Shodan
@@ -201,25 +191,22 @@ API Key is needed before querying on third-party sites, such as ```Shodan, Censy
 
 SHODAN_API=""
 
-# Censys
-# URL : https://search.censys.io/register
-
-CENSYS_API=""
-CENSYS_SECRET=""
-
 # Virustotal
 # URL : https://www.virustotal.com/gui/
 VIRUSTOTAL=""
 
 
-# Binaryedge
-# URL : https://app.binaryedge.io/login
-BINARYEDGE=""
-
-
 # SecurityTrails
 # URL : https://securitytrails.com/
 SECURITY_TRAILS=""
+
+# AlienVault OTX (free account)
+# URL : https://otx.alienvault.com/
+ALIENVAULT_API=""
+
+# DNSDumpster (free account)
+# URL : https://dnsdumpster.com/developer/
+DNSDUMPSTER_API=""
 ```
 YOUR_WEBHOOK_URL is needed before using the slack notifications
 - The URL setting can be done in slack.conf file.
@@ -278,7 +265,7 @@ Optional Arguments:
        --html            Make report output into HTML 
        --graph           Network Graph Visualization
 ```
-To use all 22 Sources and Probe for working http or https servers (Validations):
+To use all 12 Sources and Probe for working http or https servers (Validations):
 ```
 $ sudomy -d hackerone.com
 ```
@@ -362,7 +349,6 @@ All notable changes to this project will be documented in this [file](https://gi
 - [Thomas D Maaaaz](https://github.com/maaaaz) - Webscreenshot
 - [Dwi Siswanto](https://github.com/dwisiswant0) - cf-checker
 - [Robin Verton](https://github.com/rverton/webanalyze) - webanalyze
-- [christophetd](https://github.com/christophetd/censys-subdomain-finder) - Censys
 - [Daniel Miessler](https://github.com/danielmiessler/) - SecList
 - [EdOverflow](https://github.com/EdOverflow/) - can-i-take-over-xyz
 - [jerukitumanis](https://github.com/myugan) - Docker Maintainer

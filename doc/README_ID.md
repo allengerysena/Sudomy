@@ -20,17 +20,9 @@ Sudomy adalah alat bantu subdomain enumeration, dibuat menggunakan bash script, 
                 https://shodan.io
                 https://virustotal.com
                 https://crt.sh
-                https://www.binaryedge.io
                 https://securitytrails.com
                 https://sslmate.com/certspotter
-                https://censys.io
-                https://threatminer.org
-                http://dns.bufferover.run
                 https://hackertarget.com
-                https://www.entrust.com/ct-search/
-                https://www.threatcrowd.org
-                https://riddler.io
-                https://findsubdomains.com
 - Pengujian terhadap daftar subdomain yang ditemukan untuk memastikan http atau https server berfungsi dengan baik. Fitur ini menggunakan tools pihak ketiga yaitu, [httprobe](https://github.com/tomnomnom/httprobe "httprobe").
 - Pengecekan subdomain berdasarkan Ping Sweep dan/atau mendapatkan HTTP status code 
 - Mampu mendeteksi virtualhost (beberapa subdomain yang berbagi satu alamat IP). Dari daftar subdomain yang ditemukan, Sudomy akan menerjemahkannya menjadi alamat IP, mengurutkan serta menggolongkannya apabila beberapa subdomain ternyata resolve ke alamat IP yang sama. Fitur ini akan sangat bermanfaat dalam proses pentest/bug bounty berikutnya, misal dalam melakukan port scanning, satu alamat ip tidak akan discan berulang-ulang.
@@ -92,7 +84,7 @@ git clone --recursive https://github.com/screetsec/Sudomy.git
 sudomy --help
 ```
 ### Pasca Instalasi
-API Key diperlukan untuk melakukan query pada situs pihak ketiga seperti ```Shodan, Censys, SecurityTrails, Virustotal,``` dan ```BinaryEdge```. 
+API Key diperlukan untuk melakukan query pada situs pihak ketiga seperti ```Shodan, SecurityTrails, Virustotal,``` dan ```AlienVault, DNSDumpster```. 
 - Pengaturan API key dapat dilakukan melalui file sudomy.api
 ```bash
 # Shodan
@@ -102,25 +94,22 @@ API Key diperlukan untuk melakukan query pada situs pihak ketiga seperti ```Shod
 
 SHODAN_API=""
 
-# Censys
-# URL : https://search.censys.io/register
-
-CENSYS_API=""
-CENSYS_SECRET=""
-
 # Virustotal
 # URL : https://www.virustotal.com/gui/
 VIRUSTOTAL=""
 
 
-# Binaryedge
-# URL : https://app.binaryedge.io/login
-BINARYEDGE=""
-
-
 # SecurityTrails
 # URL : https://securitytrails.com/
 SECURITY_TRAILS=""
+
+# AlienVault OTX (free account)
+# URL : https://otx.alienvault.com/
+ALIENVAULT_API=""
+
+# DNSDumpster (free account)
+# URL : https://dnsdumpster.com/developer/
+DNSDUMPSTER_API=""
 ```
 
 ## Petunjuk Pemakaian
