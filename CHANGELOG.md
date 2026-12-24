@@ -129,7 +129,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 ## [Unreleased]
  - Update
 	- Output is now saved per domain: output/<domain>/<date>
+	- Network graph is saved as graph.html in that folder, without the nGraph folder
 	- Engine status shows ✕ and the reason when a source fails (HTTP error, unreachable, invalid response)
+	- AlienVault and DNSDumpster use their API with a free key (ALIENVAULT_API, DNSDUMPSTER_API)
 	- Bundled binaries in lib/bin are used directly when a tool is not installed
  - Fixing
 	- jq parse errors on sources that answer with an error page
@@ -137,7 +139,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- dnsx printed every subdomain twice and did not collect the IP addresses
 	- httpx plugin picked the CLI of the Python HTTPX library
 	- Missing file error when no url has a parameter
+	- RapidDNS always returned 0 subdomains
 	- Network graph with pyvis 0.3
+	- Old IP, ASN and takeover lookup results were mixed in when scanning again on the same day
 	- -o/--outfile removed the results of other domains scanned on the same date
  - Remove
 	- Web screenshot feature (-sS/--screenshot, gowitness, aquatone)
+	- Sources that are shut down or unusable: BinaryEdge, BufferOver, Facebook CT, Riddler, RiskIQ, Spyse, Threatcrowd, Threatminer (and the unused Entrust, Findsubdomains)
+	- Sources without a free API for this lookup: Censys, DNSDB

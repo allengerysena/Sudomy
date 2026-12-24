@@ -1,10 +1,9 @@
 import json
 import yaml
-import datetime
 import argparse
 
 from pyvis.network import Network
-from os.path import dirname as up
+from os.path import dirname as up, relpath
 
 def init_argparse():
     parser = argparse.ArgumentParser(
@@ -73,11 +72,10 @@ for ip in domain_data:
         net.add_edge(domain, ip, title=ip)
 
 report_path = up(args.file)
-d = datetime.date.today()
-date_now = '{}-{}-{}'.format(d.strftime('%m'),d.strftime('%d'), d.strftime('%Y'))
-output_file = "{}/{}-nGraph_{}.html".format(report_path, main_domain, date_now)
+# The domain and the date are already in the folder name: output/<domain>/<date>
+output_file = "{}/graph.html".format(report_path)
 
 # net.show() is only for Jupyter notebook since pyvis 0.3, outside of it there is no template to render.
 with open(output_file, "w", encoding="utf-8") as f:
     f.write(net.generate_html(notebook=False))
-print(output_file)
+print("\t- {}".format(relpath(output_file)))

@@ -96,26 +96,16 @@ goHelp() {
   echo -e "\n${BOLD}Sources:${RESET}"
   echo -e "${PADDING}${YELLOW}+${RESET} Shodan${DPADDING} http://developer.shodan.io"
   echo -e "${PADDING}${YELLOW}+${RESET} VirusTotal${PADDING}\t https://www.virustotal.com"
-  echo -e "${PADDING}${YELLOW}+${RESET} Censys${DPADDING} http://censys.io"
   echo -e "${PADDING}${YELLOW}+${RESET} Certspotter${DPADDING} https://api.certspotter.com"
-  echo -e "${PADDING}${YELLOW}+${RESET} BinaryEdge${DPADDING} https://docs.binaryedge.io/"
   echo -e "${PADDING}${YELLOW}+${RESET} Hackertarget${PADDING}\t https://api.hackertarget.com"
-  echo -e "${PADDING}${YELLOW}+${RESET} Threatminer${DPADDING} https://api.threatminer.org"
   echo -e "${PADDING}${YELLOW}+${RESET} CrtSH${DPADDING} https://crt.sh"
-  echo -e "${PADDING}${YELLOW}+${RESET} DnsDB${DPADDING} https://www.dnsdb.info"
-  echo -e "${PADDING}${YELLOW}+${RESET} BufferOver${DPADDING} http://dns.bufferover.run"
-  echo -e "${PADDING}${YELLOW}+${RESET} Sypse${DPADDING} https://spyse.com"
-  echo -e "${PADDING}${YELLOW}+${RESET} Threatcrowd${DPADDING} http://threatcrowd.org"
   echo -e "${PADDING}${YELLOW}+${RESET} Dnsdumpster${DPADDING} https://dnsdumpster.com"
-  echo -e "${PADDING}${YELLOW}+${RESET} Riddler${DPADDING} http://riddler.io"
   echo -e "${PADDING}${YELLOW}+${RESET} Webarchive${DPADDING} http://web.archive.org"
   echo -e "${PADDING}${YELLOW}+${RESET} SecurityTrails\t http://securitytrails.com"
   echo -e "${PADDING}${YELLOW}+${RESET} RapidDNS${DPADDING} https://rapiddns.io"
   echo -e "${PADDING}${YELLOW}+${RESET} AlienVault${DPADDING} https://otx.alienvault.com"
   echo -e "${PADDING}${YELLOW}+${RESET} CommonCrawl${DPADDING} http://index.commoncrawl.org"
-  echo -e "${PADDING}${YELLOW}+${RESET} FBcert${DPADDING} https://graph.facebook.com"
-  echo -e "${PADDING}${YELLOW}+${RESET} URLScan${DPADDING} https://urlscan.io"
-  echo -e "${PADDING}${YELLOW}+${RESET} RiskIQ${DPADDING} https://community.riskiq.com\n"
+  echo -e "${PADDING}${YELLOW}+${RESET} URLScan${DPADDING} https://urlscan.io\n"
 
 }
 
@@ -336,6 +326,10 @@ ARG_PARS_LIST() {
   DATE_LOG=$(date +%m-%d-%Y)
   [[ ! -e "${OUT}/${DOMAIN}/${DATE_LOG}" ]] &&
     mkdir -p "${OUT}/${DOMAIN}/${DATE_LOG}" || true
+  # Plugins append to these files, start clean when the domain is scanned again on the same day
+  rm -f "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}" \
+    "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DB_ASN}" \
+    "${OUT}/${DOMAIN}/${DATE_LOG}/takeover/${RESULT_DNSLOOKUP}"
   sed 's/\*\.//g' ${OUT}/*.log | grep -e "${DOMAIN}" | sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}
   rm -r ${OUT}/*.log >/dev/null 2>&1 ##REMOVE LOG
 
@@ -351,34 +345,22 @@ ARG_PARS_LIST() {
 
 }
 
-## Calling Engine (Third Party-Sites) Total 18
+## Calling Engine (Third Party-Sites) Total 12
 ## Selecting the good third-party sites, the enumeration process can be optimized
-
-# source ${Engine_Entrust} //  (not accessible) anymore
 
 source lib/fetch_json.sh
 source ${Engine_Shodan}
 source ${Engine_VirusTotal}
-source ${Engine_Censys}
 source ${Engine_Certspotter}
-source ${Engine_BinaryEdge}
 source ${Engine_Hackertarget}
-source ${Engine_Threatminer}
 source ${Engine_CrtSH}
-source ${Engine_Spyse}
-source ${Engine_BufferOver}
-source ${Engine_Threatcrowd}
 source ${Engine_Dnsdumpster}
-source ${Engine_Riddler}
 source ${Engine_Webarchive}
 source ${Engine_SecurityTrails}
 source ${Engine_RapidDNS}
 source ${Engine_AlienVault}
 source ${Engine_CommonCrawl}
 source ${Engine_UrlScan}
-source ${Engine_DNSDB}
-source ${Engine_RiskIQ}
-source ${Engine_FBCert}
 
 # Timestamp
 current_date_time=$(date "+%Y-%m-%d %H:%M:%S")
@@ -453,16 +435,8 @@ echo -e "---------------------------------------------\n"
 #VIRUSTOTAL           ##  https://www.virustotal.com/vtapi/v2/domain/
 #CERTSPOTTER          ##  https://api.certspotter.com
 #CERTSH               ##  https://crt.sh/
-#BINARYEDGE           ##  https://docs.binaryedge.io/api-v2/
 #SECURITY_TRAILS      ##  http://securitytrails.com/
-#CENSYS               ##  http://censys.io/
-#THREATMINER          ##  https://api.threatminer.org
-#FINDSUBDOMAIN        ##  http://findsubdomains.com/
-#BUFFEROVER           ##  http://dns.bufferover.run
 #HACKERTARGET         ##  https://api.hackertarget.com/
-#ENTRUST              ##  https://ctsearch.entrust.com/
-#THREATCROWD          ##  http://threatcrowd.org/
-#RIDDLER              ##  http://riddler.io/
 
 if [[ ${SOURCE} == true ]]; then
   for arr in $(echo ${LIST} | tr "," "\n" | tr '[:upper:]' '[:lower:]'); do
@@ -490,26 +464,10 @@ if [[ ${SOURCE} == true ]]; then
     fi
   }
 
-  [[ ${binaryedge} == true ]] && {
-    BINARYEDGE
-    if [[ -f ${OUT_BINARYEDGE} ]]; then
-      COUNT=$(cat ${OUT_BINARYEDGE} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
   [[ ${hackertarget} == true ]] && {
     HACKERTARGET
     if [[ -f ${OUT_HACKERTARGET} ]]; then
       COUNT=$(cat ${OUT_HACKERTARGET} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${threatminer} == true ]] && {
-    THREATMINER
-    if [[ -f ${OUT_THREATMINER} ]]; then
-      COUNT=$(cat ${OUT_THREATMINER} | sort -u | wc -l)
       #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
     fi
   }
@@ -522,42 +480,10 @@ if [[ ${SOURCE} == true ]]; then
     fi
   }
 
-  [[ ${bufferover} == true ]] && {
-    BUFFEROVER
-    if [[ -f ${OUT_BUFFEROVER} ]]; then
-      COUNT=$(cat ${OUT_BUFFEROVER} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${entrust} == true ]] && {
-    #ENTRUST
-    if [[ -f ${OUT_ENTRUST} ]]; then
-      COUNT=$(cat ${OUT_ENTRUST} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${threatcrowd} == true ]] && {
-    THREATCROWD
-    if [[ -f ${OUT_THREATCROWD} ]]; then
-      COUNT=$(cat ${OUT_THREATCROWD} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
   [[ ${dnsdumpster} == true ]] && {
     DNSDUMPSTER
     if [[ -f ${OUT_DNSDUMPSTER} ]]; then
       COUNT=$(cat ${OUT_DNSDUMPSTER} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${riddler} == true ]] && {
-    RIDDLER
-    if [[ -f ${OUT_RIDDLER} ]]; then
-      COUNT=$(cat ${OUT_RIDDLER} | sort -u | wc -l)
       #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
     fi
   }
@@ -574,14 +500,6 @@ if [[ ${SOURCE} == true ]]; then
     SECURITY_TRAILS
     if [[ -f ${OUT_STRAILS} ]]; then
       COUNT=$(cat ${OUT_STRAILS} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${censys} == true ]] && {
-    CENSYS
-    if [[ -f ${OUT_CENSYS} ]]; then
-      COUNT=$(cat ${OUT_CENSYS} | sort -u | wc -l)
       #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
     fi
   }
@@ -618,43 +536,11 @@ if [[ ${SOURCE} == true ]]; then
     fi
   }
 
-  [[ ${dnsdb} == true ]] && {
-    DNSDB
-    if [[ -f ${OUT_DNSDB} ]]; then
-      COUNT=$(cat ${OUT_DNSDB} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${spyse} == true ]] && {
-    SPYSE
-    if [[ -f ${OUT_SPYSE} ]]; then
-      COUNT=$(cat ${OUT_SPYSE} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${riskiq} == true ]] && {
-    RISKIQ
-    if [[ -f ${OUT_RISKIQ} ]]; then
-      COUNT=$(cat ${OUT_RISKIQ} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
-  [[ ${fbcert} == true ]] && {
-    FBCERT
-    if [[ -f ${OUT_FBCERT} ]]; then
-      COUNT=$(cat ${OUT_FBCERT} | sort -u | wc -l)
-      #echo -e "\t${BLUE}-${RESET}${RESET} Subdomain total: ${COUNT}\n"
-    fi
-  }
-
 elif
 
   [[ ${SOURCE} == false ]]
 then
-  args_source=(SHODAN WEBARCHIVE DNSDUMPSTER VIRUSTOTAL CERTSPOTTER CERTSH BINARYEDGE SECURITY_TRAILS CENSYS THREATMINER BUFFEROVER HACKERTARGET SPYSE THREATCROWD RIDDLER RAPIDDNS ALIENVAULT COMMONCRAWL URLSCAN DNSDB RISKIQ FBCERT)
+  args_source=(SHODAN WEBARCHIVE DNSDUMPSTER VIRUSTOTAL CERTSPOTTER CERTSH SECURITY_TRAILS HACKERTARGET RAPIDDNS ALIENVAULT COMMONCRAWL URLSCAN)
   for i in "${!args_source[@]}"; do
     "${args_source[i]}" &
   done
@@ -698,22 +584,6 @@ if [[ ${verbose} == true ]]; then
         echo -e "\t - $VERBOSE"
       done
   fi
-  if [[ -f ${OUT_BINARYEDGE} ]]; then
-    COUNT=$(cat ${OUT_BINARYEDGE} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}BinaryEdge${RESET}${DPADDING}\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_BINARYEDGE} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-  if [[ -f ${OUT_THREATMINER} ]]; then
-    COUNT=$(cat ${OUT_THREATMINER} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Threatminer${RESET}${DPADDING}\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_THREATMINER} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
   if [[ -f ${OUT_CRTSH} ]]; then
     COUNT=$(cat ${OUT_CRTSH} | sort -u | wc -l)
     echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}CrtSH${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
@@ -722,50 +592,10 @@ if [[ ${verbose} == true ]]; then
         echo -e "\t - $VERBOSE"
       done
   fi
-  if [[ -f ${OUT_BUFFEROVER} ]]; then
-    COUNT=$(cat ${OUT_BUFFEROVER} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}BufferOver${RESET}${DPADDING}\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_BUFFEROVER} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-  if [[ -f ${OUT_ENTRUST} ]]; then
-    COUNT=$(cat ${OUT_ENTRUST} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Entrust${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_ENTRUST} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-  if [[ -f ${OUT_SPYSE} ]]; then
-    COUNT=$(cat ${OUT_SPYSE} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Spyse${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_SPYSE} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-  if [[ -f ${OUT_THREATCROWD} ]]; then
-    COUNT=$(cat ${OUT_THREATCROWD} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Threatcrowd${RESET}${DPADDING}\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_THREATCROWD} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
   if [[ -f ${OUT_DNSDUMPSTER} ]]; then
     COUNT=$(cat ${OUT_DNSDUMPSTER} | sort -u | wc -l)
     echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Dnsdumpster${RESET}${DPADDING}\t[${GREEN}${COUNT}${RESET}]"
     cat ${OUT_DNSDUMPSTER} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-  if [[ -f ${OUT_RIDDLER} ]]; then
-    COUNT=$(cat ${OUT_RIDDLER} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Riddler${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_RIDDLER} |
       while read VERBOSE; do
         echo -e "\t - $VERBOSE"
       done
@@ -786,15 +616,6 @@ if [[ ${verbose} == true ]]; then
         echo -e "\t - $VERBOSE"
       done
   fi
-  if [[ -f ${OUT_CENSYS} ]]; then
-    COUNT=$(cat ${OUT_CENSYS} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Censys${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_CENSYS} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-
   if [[ -f ${OUT_RAPIDDNS} ]]; then
     COUNT=$(cat ${OUT_RAPIDDNS} | sort -u | wc -l)
     echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}RapidDNS${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
@@ -831,42 +652,6 @@ if [[ ${verbose} == true ]]; then
       done
   fi
 
-  if [[ -f ${OUT_DNSDB} ]]; then
-    COUNT=$(cat ${OUT_DNSDB} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}DNSDB${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_DNSDB} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-
-  if [[ -f ${OUT_SPYSE} ]]; then
-    COUNT=$(cat ${OUT_SPYSE} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Spyse${RESET}${DPADDING}\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_SPYSE} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-
-  if [[ -f ${OUT_RISKIQ} ]]; then
-    COUNT=$(cat ${OUT_RISKIQ} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}RiskIQ${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_RISKIQ} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-
-  if [[ -f ${OUT_FBCERT} ]]; then
-    COUNT=$(cat ${OUT_FBCERT} | sort -u | wc -l)
-    echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}FBcert${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]"
-    cat ${OUT_FBCERT} |
-      while read VERBOSE; do
-        echo -e "\t - $VERBOSE"
-      done
-  fi
-
   ARG_PARS_LIST
 else
   if [[ -f ${OUT_SHODAN} ]]; then
@@ -879,11 +664,6 @@ else
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Hackertarget: Total Subdomain (${COUNT})${RESET}"
   fi
 
-  if [[ -f ${OUT_SPYSE} ]]; then
-    COUNT=$(cat ${OUT_SPYSE} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Spyse: Total Subdomain (${COUNT})${RESET}"
-  fi
-
   if [[ -f ${OUT_VIRUSTOTAL} ]]; then
     COUNT=$(cat ${OUT_VIRUSTOTAL} | sort -u | wc -l)
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Virustotal: Total Subdomain (${COUNT})${RESET}"
@@ -894,44 +674,14 @@ else
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Certspotter: Total Subdomain (${COUNT})${RESET}"
   fi
 
-  if [[ -f ${OUT_BINARYEDGE} ]]; then
-    COUNT=$(cat ${OUT_BINARYEDGE} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Binaryedge: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_THREATMINER} ]]; then
-    COUNT=$(cat ${OUT_THREATMINER} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Threatminer: Total Subdomain (${COUNT})${RESET}"
-  fi
-
   if [[ -f ${OUT_CRTSH} ]]; then
     COUNT=$(cat ${OUT_CRTSH} | sort -u | wc -l)
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Certsh: Total Subdomain (${COUNT})${RESET}"
   fi
 
-  if [[ -f ${OUT_BUFFEROVER} ]]; then
-    COUNT=$(cat ${OUT_BUFFEROVER} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}BufferOver: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_ENTRUST} ]]; then
-    COUNT=$(cat ${OUT_ENTRUST} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Entrust: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_THREATCROWD} ]]; then
-    COUNT=$(cat ${OUT_THREATCROWD} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Threatcrowd: Total Subdomain (${COUNT})${RESET}"
-  fi
-
   if [[ -f ${OUT_DNSDUMPSTER} ]]; then
     COUNT=$(cat ${OUT_DNSDUMPSTER} | sort -u | wc -l)
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Dnsdumpster: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_RIDDLER} ]]; then
-    COUNT=$(cat ${OUT_RIDDLER} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Riddler: Total Subdomain (${COUNT})${RESET}"
   fi
 
   if [[ -f ${OUT_WEBARCHIVE} ]]; then
@@ -942,11 +692,6 @@ else
   if [[ -f ${OUT_STRAILS} ]]; then
     COUNT=$(cat ${OUT_STRAILS} | sort -u | wc -l)
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}SecurityTrails: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_CENSYS} ]]; then
-    COUNT=$(cat ${OUT_CENSYS} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Censys: Total Subdomain (${COUNT})${RESET}"
   fi
 
   if [[ -f ${OUT_RAPIDDNS} ]]; then
@@ -967,21 +712,6 @@ else
   if [[ -f ${OUT_URLSCAN} ]]; then
     COUNT=$(cat ${OUT_URLSCAN} | sort -u | wc -l)
     echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}UrlScanIo: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_DNSDB} ]]; then
-    COUNT=$(cat ${OUT_DNSDB} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}DNSDB: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_RISKIQ} ]]; then
-    COUNT=$(cat ${OUT_RISKIQ} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}RiskIQ: Total Subdomain (${COUNT})${RESET}"
-  fi
-
-  if [[ -f ${OUT_FBCERT} ]]; then
-    COUNT=$(cat ${OUT_FBCERT} | sort -u | wc -l)
-    echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}FBcert: Total Subdomain (${COUNT})${RESET}"
   fi
 
   ARG_PARS_LIST
@@ -1316,7 +1046,7 @@ if [[ $DESTINATION == true ]]; then
 
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG} ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/report ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/nGraph ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/graph.html ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/wordlists ${RESET} \n\n"
 
 else
@@ -1325,6 +1055,6 @@ else
   echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Location output:"
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG} ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/report ${RESET} "
-  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/nGraph ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/graph.html ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/wordlists ${RESET} \n\n"
 fi
