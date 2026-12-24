@@ -10,9 +10,15 @@
 #-------------------------------------------------------------#
 
 RAPIDDNS(){
-local URL_RAPIDDNS="https://rapiddns.io/subdomain"
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}RapidDNS${RESET}${DPADDING}\t\t[${GREEN} ✓ ${RESET}]"
+local RESP=$(mktemp)
+  FETCH_TYPE=html FETCH_JSON "" "${RESP}" "https://rapiddns.io/subdomain/${DOMAIN}"
+  # The result page always shows the total, also when it is 0
+  if [[ -z "${FETCH_ERROR}" ]] && ! grep -q 'Total: ' "${RESP}"; then
+    FETCH_ERROR="invalid response"
+    : > "${RESP}"
+  fi
+  SOURCE_STATUS "RapidDNS" "${FETCH_ERROR}"
   # Extract Subdomain
-	 curl -s "${URL_RAPIDDNS}/${DOMAIN}" | grep -Po '<td>\K[^<\s]+(?=</td>)' | grep -F "${DOMAIN}" | sort -u > ${OUT_RAPIDDNS}
-
+    grep -Po '<td>\K[^<\s]+(?=</td>)' "${RESP}" | grep -F "${DOMAIN}" | sort -u > ${OUT_RAPIDDNS}
+  rm -f "${RESP}"
 }

@@ -10,7 +10,15 @@
 #-------------------------------------------------------------#
 
 HACKERTARGET(){
-local URL_HACKERTARGET="https://api.hackertarget.com/hostsearch/?q="
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Hackertarget${RESET}${DPADDING}\t[${GREEN} ✓ ${RESET}]"
-  curl --silent --request GET --url "${URL_HACKERTARGET}${DOMAIN}" |  sed 's/,.*//' | sort -u  > ${OUT_HACKERTARGET}
+local RESP=$(mktemp)
+  # No retry: the free quota is about 20 requests per day
+  FETCH_RETRY=0 FETCH_TYPE=text FETCH_JSON "" "${RESP}" "https://api.hackertarget.com/hostsearch/?q=${DOMAIN}"
+  # An error is a message with HTTP 200, a valid answer has "host,ip" on every line
+  if [[ -z "${FETCH_ERROR}" ]] && ! grep -qE '^[^, ]+,' "${RESP}"; then
+    FETCH_ERROR=$(head -n 1 "${RESP}" | cut -c1-60)
+    : > "${RESP}"
+  fi
+  SOURCE_STATUS "Hackertarget" "${FETCH_ERROR}"
+    sed 's/,.*//' "${RESP}" | sort -u > ${OUT_HACKERTARGET}
+  rm -f "${RESP}"
 }

@@ -142,6 +142,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Missing file error when no url has a parameter
 	- RapidDNS always returned 0 subdomains
 	- Webarchive counted the lines of an error page as subdomains
+	- Hackertarget counted its error message as a subdomain
+	- Hackertarget, RapidDNS, VirusTotal and Shodan were shown as ✓ when the request failed
 	- Network graph with pyvis 0.3
 	- Old IP, ASN and takeover lookup results were mixed in when scanning again on the same day
 	- -o/--outfile removed the results of other domains scanned on the same date

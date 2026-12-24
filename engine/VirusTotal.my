@@ -11,13 +11,16 @@
 
 VIRUSTOTAL(){
 ## Using API Key
-local URL_VIRUSTOTAL="https://www.virustotal.com/vtapi/v2/domain/report?apikey=" ## Using API Virus Total
-  if [[ ! -z "$VIRUSTOTAL" ]];then
-    echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Virustotal${RESET}${DPADDING}\t[${GREEN} ✓ ${RESET}]"
-      MAKEFILE=`curl --silent --request GET --url "${URL_VIRUSTOTAL}${VIRUSTOTAL}&domain=${DOMAIN}" | jq --raw-output -r '.subdomains[]?' | sort -u > ${OUT_VIRUSTOTAL}`
-  #COUNT=$(cat output/vt | wc  -l  )
+local RESP
+  if [[ ! -z "${VIRUSTOTAL}" ]];then
+    RESP=$(mktemp)
+    FETCH_JSON "" "${RESP}" "https://www.virustotal.com/vtapi/v2/domain/report?apikey=${VIRUSTOTAL}&domain=${DOMAIN}"
+    # HTTP 204 without content means that the request rate is exceeded
+    [[ -z "${FETCH_ERROR}" && ! -s "${RESP}" ]] && FETCH_ERROR="rate limit"
+    SOURCE_STATUS "Virustotal" "${FETCH_ERROR}"
+      jq --raw-output '.subdomains[]?' "${RESP}" | sort -u > ${OUT_VIRUSTOTAL}
+    rm -f "${RESP}"
   else
-  echo -e  "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Virustotal${RESET}${DPADDING}\t[${RED} ✕ ${RESET}]"
-
+    SOURCE_STATUS "Virustotal" "API key required"
   fi
 }

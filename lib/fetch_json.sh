@@ -25,6 +25,7 @@ SOURCE_STATUS() {
 # An empty <label> prints no status line. Set FETCH_ALLOW=<code> to accept one
 # extra HTTP status as a valid answer, FETCH_RETRY=0 to never retry,
 # FETCH_TYPE=text for a source that answers with plain text instead of JSON,
+# FETCH_TYPE=html for a web page (the engine has to check the content),
 # FETCH_TIMEOUT=<seconds> to change the time limit (0 is no limit).
 FETCH_JSON() {
   local label="${1}" file="${2}" code
@@ -42,6 +43,8 @@ FETCH_JSON() {
   elif [[ "${FETCH_TYPE}" == text ]]; then
     # An HTML page is never a valid answer
     grep -a -m1 '[^[:space:]]' "${file}" | grep -a -q '^[[:space:]]*<' && FETCH_ERROR="invalid response"
+  elif [[ "${FETCH_TYPE}" == html ]]; then
+    :
   elif ! jq empty "${file}" >/dev/null 2>&1; then
     FETCH_ERROR="invalid response"
   fi
