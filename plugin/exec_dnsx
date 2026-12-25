@@ -21,13 +21,13 @@ function exec_dnsx() {
         echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute ${RESET}\n"
         # Output: "subdomain ip", one line for each A record
         # Without </dev/null dnsx waits for stdin when it is not a terminal (cron, CI, pipe)
-        # The raw file keeps the results when dnsx is skipped with Ctrl+C
-        ${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -t 50 -a -resp -silent </dev/null >${OUT}/${DOMAIN}/${DATE_LOG}/dnsx.raw
-        cat ${OUT}/${DOMAIN}/${DATE_LOG}/dnsx.raw |
-            sed -r 's/\x1B\[[0-9;]*m//g' | tr -d '[]' | awk '{print $1, $NF}' |
-            sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX}
-        rm ${OUT}/${DOMAIN}/${DATE_LOG}/dnsx.raw
-        cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | sed -e 's/^/\t - /'
+        # Every result is shown when it is found, on Ctrl+C the filter still saves what dnsx sent
+        ${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -t 50 -a -resp -silent </dev/null | {
+            trap '' INT
+            sed -u -r 's/\x1B\[[0-9;]*m//g; s/[][]//g; s/\s+$//; s/\s.*\s/ /' |
+                tee ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | sed -u -e 's/^/\t - /'
+            sort -u -o ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX}
+        }
 
         # Extract IP Resolver
         cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | awk '{print $2}' >>${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}

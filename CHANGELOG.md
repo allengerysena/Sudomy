@@ -148,6 +148,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Resolver and ping sweep never finished on a long list, they now show and save every result at once
 	- A name with a space in it from a source broke the network graph and ended up in the IP address list
 	- Results of the CNAME check and webanalyze were not indented like the other steps
+	- dnsx and the DNS lookup of the takeover check show every result when it is found, not at the end
+	- Parameter extraction took minutes without any output and kept the old value next to FUZZ
+	- Network graph took minutes for a domain with thousands of subdomains
 	- Status code check left out codes it did not know, like 308, 429 and 522
 	- Status code check waited forever for a server that does not finish its answer (limit 30 seconds)
 	- Hackertarget counted its error message as a subdomain

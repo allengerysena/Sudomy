@@ -44,14 +44,12 @@ function exec_extract_params() {
 		cat ${OUT_JUICY_URL_RAW} | grep -P "=" | sed "/\b\(jpg\|JPG\|jpeg\|png\|doc\|PNG\|SVG\|svg\|pdf\|PDF\|ttf\|eot\|cssx\|css\|gif\|GIF\|ico\|woff\|woff2\)\b/d" |
 			egrep -iv "${pattern1}${pattern2}${pattern3}${pattern4}" \
 				>${OUT_PARAM_URL_PARSING}
-		: >${OUT}/${RESULT_EXTRACT_PARAM} # Stays empty when no url has a parameter
-		for i in $(cat ${OUT_PARAM_URL_PARSING}); do
-			[[ ${SKIP} == true ]] && break
-			URL="${i}"
-			LIST_DOM=(${URL//[=&]/=FUZZ&})
-			#echo "${URL}"
-			echo ${LIST_DOM} | awk -F'=' -vOFS='=' '{$NF="FUZZ"}1;' >>${OUT}/${RESULT_EXTRACT_PARAM}
-		done
+		# Replace the value of every parameter: /?id=1&page=2 > /?id=FUZZ&page=FUZZ
+		awk '{
+			i = index($0, "?"); query = substr($0, i + 1)
+			gsub(/=[^&#]*/, "=FUZZ", query)
+			print substr($0, 1, i) query
+		}' ${OUT_PARAM_URL_PARSING} >${OUT}/${RESULT_EXTRACT_PARAM}
 		# Remove Raw Data
 		# rm -r ${OUT_RAW_WEBARCHIVE} ${OUT_RAW_WEBARCHIVE_PARS} > /dev/null 2>&1
 

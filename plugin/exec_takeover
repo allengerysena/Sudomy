@@ -52,8 +52,12 @@ function exec_takeover() {
 			# Skipped with Ctrl+C, the CNAME results are saved
 			[[ ${SKIP} == true ]] && return
 
-			# Cheking DNSLOOK UP
-			parallel -j 20 host {1} {2} :::: ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} ::: 8.8.8.8 1.1.1.1 8.8.4.4 >>${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_DNSLOOKUP}
+			# Cheking DNSLOOK UP, shows the first line of every answer, once for the three servers
+			echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute DNS Lookup ${RESET}\n"
+			parallel -j 20 host {1} {2} :::: ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV} ::: 8.8.8.8 1.1.1.1 8.8.4.4 | {
+				trap '' INT
+				tee -a ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_DNSLOOKUP} | awk '/^Aliases:/ {answer = 1; next} answer && NF {answer = 0; if (!seen[$0]++) print "\t- " $0; fflush()}'
+			}
 
 			# Parsing NXDOMAIN
 			cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_DNSLOOKUP} | grep "NXDOMAIN" | awk '{print $2" "$7}' >${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_NXDOMAIN}

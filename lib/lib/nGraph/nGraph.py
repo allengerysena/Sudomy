@@ -7,7 +7,9 @@ import json
 import yaml
 import argparse
 
+from pyvis.edge import Edge
 from pyvis.network import Network
+from pyvis.node import Node
 from os.path import dirname as up, relpath
 
 def init_argparse():
@@ -67,15 +69,31 @@ except:
     print("ERROR: File Is Not In Valid Yaml")
     exit(-1)
 
-net.add_node(main_domain, color="#162347", label=main_domain, group=main_domain, labelHighlightBold=True)
+# net.add_node() and net.add_edge() search the whole list every time, that takes
+# minutes for a domain with thousands of subdomains. The result is the same.
+edges = set()
+
+def add_node(name, **options):
+    if name not in net.node_map:
+        node = Node(name, "dot", label=name, font_color=net.font_color, **options)
+        net.nodes.append(node.options)
+        net.node_ids.append(name)
+        net.node_map[name] = node.options
+
+def add_edge(source, to, **options):
+    if (source, to) not in edges and (to, source) not in edges:
+        edges.add((source, to))
+        net.edges.append(Edge(source, to, net.directed, **options).options)
+
+add_node(main_domain, group=main_domain, labelHighlightBold=True)
 
 for ip in domain_data:
-    net.add_node(ip,label=ip, color="#bf281d", group=ip, physics=True, labelHighlightBold=True)
-    net.add_edge(ip,main_domain,title=main_domain, arrowStrikethrough=True , width=3)
+    add_node(ip, group=ip, physics=True, labelHighlightBold=True)
+    add_edge(ip, main_domain, title=main_domain, arrowStrikethrough=True , width=3)
 
     for domain in domain_data.get(ip):
-        net.add_node(domain, label=domain, title=domain, color="#828282", physics=True, group=domain, labelHighlightBold=True)
-        net.add_edge(domain, ip, title=ip)
+        add_node(domain, title=domain, physics=True, group=domain, labelHighlightBold=True)
+        add_edge(domain, ip, title=ip)
 
 report_path = up(args.file)
 # The domain and the date are already in the folder name: output/<domain>/<date>
