@@ -98,6 +98,14 @@ Detail information File Reconnaissance & Juicy Data. Every scan is saved in `out
 -  Notes : You can validate juicy/interest urls/param using urlprobe or httpx to avoid false positives
 ------------------------------------------------------------------------------------------------------
 
+- ./javascript/keys.txt			-- Possible keys, not tested	< Javascript of the live hosts (-jS)
+- ./javascript/endpoints.txt		-- URLs used by the scripts	< Javascript of the live hosts (-jS)
+- ./javascript/subdomains.txt		-- Not in subdomain.txt		< Javascript of the live hosts (-jS)
+- ./javascript/sourcemaps.txt		-- Original code of a script	< Javascript of the live hosts (-jS)
+- ./javascript/files.txt		-- Scripts that were read	< Javascript of the live hosts (-jS)
+
+------------------------------------------------------------------------------------------------------
+
 - ./takeover/CNAME-resolv.txt		-- CNAME Resolver 		< subdomain.txt
 - ./takeover/TakeOver-Lookup.txt	-- DNSLookup 			< CNAME-resolv.txt
 - ./takeover/TakeOver-nxdomain.txt	-- Other 3d service platform	< TakeOver-Lookup.txt
@@ -257,6 +265,7 @@ Optional Arguments:
   -aI, --apps-identifier Identify technologies on website (ex: -aI webanalyze)
   -dP, --db-port         Collecting port from 3rd Party default=shodan
   -eP, --extract-params  Collecting URL Parameter from Engine
+  -jS, --js-analysis     Endpoints, keys & subdomains in JavaScript, downloads it from the target
   -tO, --takeover        Subdomain TakeOver Vulnerabilty Scanner
   -wS, --websocket       WebSocket Connection Check
   -cF, --cloudfare       Check an IP is Owned by Cloudflare

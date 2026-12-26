@@ -124,8 +124,9 @@ with open(os.path.join(folder, files["summary"]), "w") as out:
     out.write("Summary of %s\n\n%s" % (domain, "".join("%s: %d\n" % i for i in totals)))
     if files.get("skipped"):
         out.write("\nSkipped with Ctrl+C, the lists can be incomplete: %s\n" % files["skipped"])
-    lists = (("Possible subdomain takeover", takeover), ("Login page or password needed", [show(i) for i in login]),
+    lists = (("Possible subdomain takeover", takeover), ("Keys in JavaScript, not tested", lines("jskeys")), ("Login page or password needed", [show(i) for i in login]),
              ("Unusual open ports (Shodan)", ports), ("Development or test hosts", [show(i) for i in test_hosts]),
+             ("Subdomains only found in JavaScript", lines("jsnames")), ("Source maps with the original code", lines("jsmaps")),
              ("Internal IP address in the public DNS", inside))
     for title, items in lists:
         if items:

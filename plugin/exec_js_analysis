@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#-Metadata----------------------------------------------------#
+#  Filename: Sudomy - Subdomain Enumeration & Analysis        #
+#-Info--------------------------------------------------------#
+#  This file is part of Sudomy project                        #
+#  Plugin JavaScript: endpoints, keys and subdomains in it    #
+#-Licence-----------------------------------------------------#
+#  MIT License ~ http://opensource.org/licenses/MIT           #
+#-------------------------------------------------------------#
+
+function exec_js_analysis() {
+	echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} JavaScript: Endpoints, Keys & New Subdomains  "
+	echo -e "---------------------------------------------\n"
+	if [[ ! -s "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE}" ]]; then
+		echo -e "${PADDING}${RED}${PADDING}!${PADDING}${RESET}No live host to read JavaScript from${RESET}\n"
+		return
+	fi
+	# Shows every result when it is found. On Ctrl+C it saves what it has and stops
+	python3 lib/js_analysis/js_analysis.py "${OUT}/${DOMAIN}/${DATE_LOG}" "${DOMAIN}" \
+		subdomain="${RESULT_SUBDOMAIN}" httprobe="${RESULT_HTTPROBE}" dnsx="${RESULT_DNSX}" archive="interest/${INTERESTURI_JS}" \
+		result="${RESULT_JS}" threads="${THREADS_JS:-10}" max="${JS_MAX_FILES:-1000}" internal="${PROBE_INTERNAL_IP}"
+}

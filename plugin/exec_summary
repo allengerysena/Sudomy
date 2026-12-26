@@ -13,5 +13,6 @@ function exec_summary() {
 		subdomain="${RESULT_SUBDOMAIN}" dnsx="${RESULT_DNSX}" resolver=resolver_ips.txt internal="${RESULT_INTERNAL_IP}" \
 		httprobe="${RESULT_HTTPROBE}" httpstatus="${FINAL_HTTP_CODE}" httpx="${RESULT_HTTPX}" ports="${RESULT_DB_PORT}" \
 		takeover="takeover/${RESULT_TAKEOVER}" nxdomain="takeover/${RESULT_NXDOMAIN}" \
+		jskeys="${RESULT_JS}/keys.txt" jsnames="${RESULT_JS}/subdomains.txt" jsmaps="${RESULT_JS}/sourcemaps.txt" \
 		summary="${RESULT_SUMMARY}" skipped="${SKIPPED_STEPS#, }"
 }

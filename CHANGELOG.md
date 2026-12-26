@@ -142,6 +142,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- The http/https probe uses httpx with 1000 threads, httprobe is used when httpx is too old or the relay does not work
 	- Resolver, ping sweep and status code check use the addresses that dnsx found, httpx only checks the hosts that answered the probe
 	- Cloudflare check downloads the list of ranges once, not for every IP address
+	- JavaScript analysis (-jS/--js-analysis): endpoints, keys, subdomains and source maps in the scripts of the live hosts
 	- Every scan saves a summary (summary.txt): possible takeovers, login pages, unusual ports, development hosts, internal addresses
  - Fixing
 	- jq parse errors on sources that answer with an error page

@@ -79,6 +79,7 @@ goHelp() {
   echo -e "${PADDING}${BOLD}-aI,${RESET} --apps-identifier Identify technologies on website (ex: -aI webanalyze)"
   echo -e "${PADDING}${BOLD}-dP,${RESET} --db-port\t Collecting port from 3rd Party default=shodan"
   echo -e "${PADDING}${BOLD}-eP,${RESET} --extract-params\t Collecting URL Parameter from Engine"
+  echo -e "${PADDING}${BOLD}-jS,${RESET} --js-analysis\t Endpoints, keys & subdomains in JavaScript, downloads it from the target"
   echo -e "${PADDING}${BOLD}-tO,${RESET} --takeover\t Subdomain TakeOver Vulnerabilty Scanner"
   echo -e "${PADDING}${BOLD}-wS,${RESET} --websocket\t WebSocket Connection Check"
   echo -e "${PADDING}${BOLD}-cF,${RESET} --cloudfare\t Check an IP is Owned by Cloudflare"
@@ -179,6 +180,11 @@ while [[ "${#}" -gt 0 ]]; do
 
   "-to" | "--takeover")
     PLUGIN_TAKEOVER=true
+    shift
+    ;;
+
+  "-js" | "--js-analysis")
+    PLUGIN_JS_ANALYSIS=true
     shift
     ;;
 
@@ -788,6 +794,13 @@ if [[ ${PLUGIN_EXTRACT_PARAMS} == true ]]; then
   source ${APP_EXTRACT_PARAMS}
   RUN_STEP exec_extract_params
   echo ""
+fi
+
+# Endpoints, keys and subdomains in the JavaScript of the live hosts (-jS/--js-analysis)
+# Not a part of -a, it downloads the files from the target. With -eP or -a it also knows the scripts from the archives
+if [[ ${PLUGIN_JS_ANALYSIS} == true ]]; then
+  source ${APP_JS_ANALYSIS}
+  RUN_STEP exec_js_analysis
 fi
 
 #Remove Temporary RAW DATA []
