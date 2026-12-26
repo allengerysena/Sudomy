@@ -335,6 +335,7 @@ ARG_PARS_LIST() {
   # Plugins append to these files, start clean when the domain is scanned again on the same day
   rm -f "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}" \
     "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DB_ASN}" \
+    "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_INTERNAL_IP}" \
     "${OUT}/${DOMAIN}/${DATE_LOG}/takeover/${RESULT_DNSLOOKUP}"
   # A source can return a name with a space in it, the next steps would read it as two names
   sed 's/\*\.//g; s/[[:space:]]*$//' ${OUT}/*.log | grep -e "${DOMAIN}" | grep -E '^[[:alnum:]_.-]+$' | sort -u >${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}
@@ -999,6 +1000,10 @@ if [[ ${REPORTS} == 1 ]]; then
   echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Successful Created .. "
 fi
 
+# What is worth a look first, from the results of all steps
+source ${APP_SUMMARY}
+exec_summary
+
 # Remove any color output report files that may contain color codes w/ sed
 for i in "${OUT}/${DOMAIN}/${DATE_LOG}"/*; do
   if [ -f "$i" ]; then
@@ -1019,6 +1024,7 @@ if [[ $DESTINATION == true ]]; then
     rmdir --ignore-fail-on-non-empty "${OUT}/${DOMAIN}"
 
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG} ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/summary.txt ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/report ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/graph.html ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} ${OUTFILE}/${OUT_NAME}/${DOMAIN}/${DATE_LOG}/wordlists ${RESET} \n\n"
@@ -1028,6 +1034,7 @@ else
   echo -e "---------------------------------------------\n"
   echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Location output:"
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG} ${RESET} "
+  echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/summary.txt ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/report ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/graph.html ${RESET} "
   echo -e "${BOLD}${PADDING}${PADDING}\t-${RESET}${BOLD}${RESET}${LGREEN} output/${DOMAIN}/${DATE_LOG}/wordlists ${RESET} \n\n"

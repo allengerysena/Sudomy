@@ -9,6 +9,7 @@
 
 SKIP=false
 LAST_INTERRUPT=-9000000
+SKIPPED_STEPS="" # for the summary
 
 # Called on Ctrl+C. The terminal also sends it to the running tools, so they
 # stop by themselves and the step goes on with the results it already has.
@@ -46,7 +47,7 @@ RUN_STEP() {
   SKIP=false
   "$@"
   # dnsx and httpx leave this file behind when they are interrupted
-  [[ ${SKIP} == true ]] && rm -f resume.cfg
+  [[ ${SKIP} == true ]] && rm -f resume.cfg && SKIPPED_STEPS+=", ${1#exec_}"
   SKIP=false
 }
 

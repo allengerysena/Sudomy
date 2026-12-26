@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#-Metadata----------------------------------------------------#
+#  Filename: Sudomy - Subdomain Enumeration & Analysis        #
+#-Info--------------------------------------------------------#
+#  This file is part of Sudomy project                        #
+#  Plugin Summary: save what is worth a look first            #
+#-Licence-----------------------------------------------------#
+#  MIT License ~ http://opensource.org/licenses/MIT           #
+#-------------------------------------------------------------#
+
+function exec_summary() {
+	python3 lib/summary/summary.py "${OUT}/${DOMAIN}/${DATE_LOG}" "${DOMAIN}" \
+		subdomain="${RESULT_SUBDOMAIN}" dnsx="${RESULT_DNSX}" resolver=resolver_ips.txt internal="${RESULT_INTERNAL_IP}" \
+		httprobe="${RESULT_HTTPROBE}" httpstatus="${FINAL_HTTP_CODE}" httpx="${RESULT_HTTPX}" ports="${RESULT_DB_PORT}" \
+		takeover="takeover/${RESULT_TAKEOVER}" nxdomain="takeover/${RESULT_NXDOMAIN}" \
+		summary="${RESULT_SUMMARY}" skipped="${SKIPPED_STEPS#, }"
+}

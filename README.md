@@ -66,8 +66,10 @@ Detail information File Reconnaissance & Juicy Data. Every scan is saved in `out
 ```
 ------------------------------------------------------------------------------------------------------
 
+- summary.txt               -- What to look at first      < results of all steps
 - subdomain.txt             -- Subdomain list             < $DOMAIN (Target)
-- probe_subdomain.txt       -- Subdomains to probe        < subdomain.txt, without the ones that have no IP
+- probe_subdomain.txt       -- Subdomains to probe        < subdomain.txt, without the ones that have no IP or an internal one
+- internal_ip.txt           -- Internal IPs in public DNS < dnsx_subdomain.txt
 - httprobe_subdomain.txt    -- Validate Subdomain	  < probe_subdomain.txt
 - webanalyzes.txt           -- Identify technology scan   < httprobe_subdomain.txt
 - httpx_status_title.txt    -- title+statuscode+lenght    < httprobe_subdomain.txt

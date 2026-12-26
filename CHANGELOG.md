@@ -142,6 +142,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- The http/https probe uses httpx with 1000 threads, httprobe is used when httpx is too old or the relay does not work
 	- Resolver, ping sweep and status code check use the addresses that dnsx found, httpx only checks the hosts that answered the probe
 	- Cloudflare check downloads the list of ranges once, not for every IP address
+	- Every scan saves a summary (summary.txt): possible takeovers, login pages, unusual ports, development hosts, internal addresses
  - Fixing
 	- jq parse errors on sources that answer with an error page
 	- UrlScan and CommonCrawl request url, Spyse loop on empty response
@@ -164,6 +165,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Old IP, ASN and takeover lookup results were mixed in when scanning again on the same day
 	- -o/--outfile removed the results of other domains scanned on the same date
 	- Live hosts were missing in the results of a big domain because DNS questions got lost
+	- A subdomain with the address 127.0.0.1 or an internal one was shown as a live host, that was the own computer or network (internal_ip.txt, PROBE_INTERNAL_IP in sudomy.conf)
  - Remove
 	- Web screenshot feature (-sS/--screenshot, gowitness, aquatone)
 	- Sources that are shut down or unusable: BinaryEdge, BufferOver, Facebook CT, Riddler, RiskIQ, Spyse, Threatcrowd, Threatminer (and the unused Entrust, Findsubdomains)

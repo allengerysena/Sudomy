@@ -20,11 +20,14 @@ function exec_cfcheck() {
               echo -e "---------------------------------------------\n"
               echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute ${RESET}\n"
 
-              if [[ -n "${RANGES}" ]]; then
-                     python3 lib/cf_check/cf_check.py ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} "${RANGES}"
-              else
-                     cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} | ${_CFCHECK} -d
-              fi | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK} | sed -e 's/^/\t - /'
+              # Nmap and Shodan use this list, leave out the addresses of this computer and its own network
+              grep -vxFf <([[ ${PROBE_INTERNAL_IP} == true ]] || cut -d' ' -f2 ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_INTERNAL_IP} 2>/dev/null) ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} | {
+                     if [[ -n "${RANGES}" ]]; then
+                            python3 lib/cf_check/cf_check.py /dev/stdin "${RANGES}"
+                     else
+                            cat | ${_CFCHECK} -d
+                     fi
+              } | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK} | sed -e 's/^/\t - /'
        else
               echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Check an IP is Owned by Cloudflare  "
               echo -e "---------------------------------------------\n"

@@ -35,11 +35,22 @@ function exec_dnsx() {
             sed -n 's/ -$//p' ${DIR}/${RESULT_DNSX} | sort -u | comm -23 <(sort -u ${DIR}/${RESULT_SUBDOMAIN}) - >${DIR}/${RESULT_PROBE_LIST}
             sed -i '/ -$/d' ${DIR}/${RESULT_DNSX}
             sort -u -o ${DIR}/${RESULT_DNSX} ${DIR}/${RESULT_DNSX}
+            # 127.0.0.1 or 192.168.x is not the target but this computer or its own network, do not probe
+            # a name that only has such an address
+            python3 lib/internal_ip/internal_ip.py ${DIR}/${RESULT_DNSX} >${DIR}/${RESULT_INTERNAL_IP}
+            if [[ ${PROBE_INTERNAL_IP} != true ]]; then
+                comm -23 <(cut -d' ' -f1 ${DIR}/${RESULT_INTERNAL_IP} | sort -u) \
+                    <(grep -vxFf ${DIR}/${RESULT_INTERNAL_IP} ${DIR}/${RESULT_DNSX} | cut -d' ' -f1 | sort -u) >${DIR}/internal.raw
+                comm -23 ${DIR}/${RESULT_PROBE_LIST} ${DIR}/internal.raw >${DIR}/probe.raw
+                mv ${DIR}/probe.raw ${DIR}/${RESULT_PROBE_LIST}
+                rm ${DIR}/internal.raw
+            fi
         }
         DNSX_FILE="${DIR}/${RESULT_DNSX}"
         PROBE_LIST="${DIR}/${RESULT_PROBE_LIST}"
         echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}With an IP address${RESET}${DPADDING}\t[${GREEN}$(cut -d' ' -f1 ${DNSX_FILE} | uniq | wc -l)${RESET}]"
-        echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}No address, not probed${RESET}${DPADDING}\t[${GREEN}$(($(wc -l <${DIR}/${RESULT_SUBDOMAIN}) - $(wc -l <${PROBE_LIST})))${RESET}]"
+        echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Internal IP address${RESET}${DPADDING}\t[${GREEN}$(cut -d' ' -f1 ${DIR}/${RESULT_INTERNAL_IP} | uniq | wc -l)${RESET}]"
+        echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Not probed${RESET}${DPADDING}\t\t[${GREEN}$(($(wc -l <${DIR}/${RESULT_SUBDOMAIN}) - $(wc -l <${PROBE_LIST})))${RESET}]"
 
         # Extract IP Resolver
         cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | awk '{print $2}' >>${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}
