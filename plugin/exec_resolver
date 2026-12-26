@@ -22,8 +22,16 @@ function exec_resolver() {
 	cat "${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt" >"${_SUBDOMAINS_FILE}"
 	_exec_resolver="lib/resolver/exec_resolver.py"
 	: >resolver_ips.txt # Remove what a stopped scan left behind
-	python3 ${_exec_resolver} "${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt"
 	RESOLVER_IPS="${OUT}/${DOMAIN}/${DATE_LOG}/resolver_ips.txt"
+	if [[ ${DNSX_FILE} != /dev/null ]]; then
+		# dnsx has the addresses already, only ask again for the names it got no answer for
+		awk '!seen[$1]++' "${DNSX_FILE}" >resolver_ips.txt
+		comm -23 "${PROBE_LIST}" <(cut -d' ' -f1 resolver_ips.txt | sort -u) >"${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt"
+		echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Found by dnsx${RESET}${DPADDING}\t[${GREEN}$(wc -l <resolver_ips.txt)${RESET}]"
+		echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}No answer, check again${RESET}${DPADDING}\t[${GREEN}$(wc -l <"${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt")${RESET}]"
+	fi
+	[[ -s "${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt" ]] &&
+		DNS_RELAY="${DNS_RELAY}" python3 ${_exec_resolver} "${OUT}/${DOMAIN}/${DATE_LOG}/parsed_subdomains.txt"
 	mv resolver_ips.txt "${RESOLVER_IPS}"
 
 	# Only the subdomains that have an IP address

@@ -42,7 +42,7 @@ function exec_takeover() {
 	which ${_DNSX} >/dev/null
 	if [[ "$?" -eq "0" ]]; then
 		# Resolv using dnsx to make it faster
-		${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -cname -silent -o ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw </dev/null | sed -e 's/^/\t- /'
+		${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -cname ${DNS_RELAY:+-r ${DNS_RELAY} -t ${THREADS_DNSX:-500}} -silent -o ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw </dev/null | sed -e 's/^/\t- /'
 		if [[ -s ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw ]]; then
 			cat ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw | awk '{print $1}' >${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/${RESULT_CNAME_RESOLV}
 			rm -r ${OUT}/${DOMAIN}/${DATE_LOG}/${TO}/temp_cname.raw

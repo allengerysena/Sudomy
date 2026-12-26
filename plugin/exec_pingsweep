@@ -23,10 +23,11 @@ function exec_pingsweep() {
 
     echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Check Live Host: Ping Sweep - ICMP PING  "
     echo -e "---------------------------------------------\n"
-    SUBDOMAINS_FILE="${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}"
     RESULT_FILE="${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_PINGSWEEP}"
     FINAL_RESULT_FILE="${OUT}/${DOMAIN}/${DATE_LOG}/${FINAL_PINGSWEEP}"
     _domain_sweep="lib/domain_ping_sweep/domain_sweep.py"
-    python3 ${_domain_sweep} ${SUBDOMAINS_FILE} | tee -i ${RESULT_FILE}
+    # "subdomain ip", ping the address that dnsx found, without another DNS question
+    awk -v f="${DNSX_FILE}" 'BEGIN { while ((getline line <f) > 0) { split(line, a, " "); if (!(a[1] in ip)) ip[a[1]] = a[2] } }
+        { print $1, ip[$1] }' ${PROBE_LIST} | python3 ${_domain_sweep} /dev/stdin | tee -i ${RESULT_FILE}
     cat ${RESULT_FILE} | awk '{print $4}' >${FINAL_RESULT_FILE}
 }

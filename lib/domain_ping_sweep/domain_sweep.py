@@ -28,8 +28,9 @@ def print_live(text):
 def cyan(text):
     print('\033[36m {} \033[0m'.format(text))
 
-def pinger(domain):
-    subprocess.check_call(['ping', '-c1', '-i 0.2', '-W1', domain], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def pinger(line):
+    domain, _, address = line.partition(' ')
+    subprocess.check_call(['ping', '-n', '-c1', '-i 0.2', '-W1', address or domain], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return domain
 
 if __name__ == '__main__':

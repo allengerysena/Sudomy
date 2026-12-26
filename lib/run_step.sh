@@ -50,6 +50,27 @@ RUN_STEP() {
   SKIP=false
 }
 
+# START_DNS_RELAY
+# Many routers drop DNS questions when every one of them opens a new connection, dnsx
+# and httpx then miss live hosts. DNS_RELAY is the address of the relay, it stays empty
+# when the relay does not work here and the tools ask the servers themselves.
+START_DNS_RELAY() {
+  local port_file i
+  DNS_RELAY=""
+  port_file=$(mktemp)
+  DNS_SERVERS="${DNS_SERVERS}" DNS_RATE="${DNS_RATE}" python3 lib/dns_relay/dns_relay.py "${port_file}" >/dev/null 2>&1 &
+  for i in {1..50}; do
+    [[ -s "${port_file}" ]] && break
+    sleep 0.1
+  done
+  if [[ -s "${port_file}" ]] && dig +tries=1 +time=8 @127.0.0.1 -p "$(<"${port_file}")" "${DOMAIN}" A >/dev/null 2>&1; then
+    DNS_RELAY="127.0.0.1:$(<"${port_file}")"
+  else
+    kill $! 2>/dev/null
+  fi
+  rm "${port_file}"
+}
+
 # RUN_SOURCES <label:function ...>
 # Run the engines at the same time. On a terminal every source has its own line
 # that shows if it is still running, otherwise a line is printed when it is done.

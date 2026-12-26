@@ -137,6 +137,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Ctrl+C skips the running step, keeps its results and goes on with the next step, twice stops the scan
 	- Status code check sends 50 requests at the same time, httpx uses 100 threads (THREADS_* in sudomy.conf)
 	- Live status of every source while the sources are running, -s runs the sources at the same time
+	- dnsx runs first, a subdomain without an IP address is not probed (probe_subdomain.txt has the ones that are)
+	- DNS relay (lib/dns_relay) that sends the questions of all steps over a few connections and asks again when an answer is missing (DNS_* in sudomy.conf)
+	- The http/https probe uses httpx with 1000 threads, httprobe is used when httpx is too old or the relay does not work
+	- Resolver, ping sweep and status code check use the addresses that dnsx found, httpx only checks the hosts that answered the probe
+	- Cloudflare check downloads the list of ranges once, not for every IP address
  - Fixing
 	- jq parse errors on sources that answer with an error page
 	- UrlScan and CommonCrawl request url, Spyse loop on empty response
@@ -158,6 +163,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 	- Network graph with pyvis 0.3
 	- Old IP, ASN and takeover lookup results were mixed in when scanning again on the same day
 	- -o/--outfile removed the results of other domains scanned on the same date
+	- Live hosts were missing in the results of a big domain because DNS questions got lost
  - Remove
 	- Web screenshot feature (-sS/--screenshot, gowitness, aquatone)
 	- Sources that are shut down or unusable: BinaryEdge, BufferOver, Facebook CT, Riddler, RiskIQ, Spyse, Threatcrowd, Threatminer (and the unused Entrust, Findsubdomains)

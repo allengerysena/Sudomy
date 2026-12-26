@@ -19,7 +19,14 @@ function exec_httpx() {
 
     # The number of threads is set in sudomy.conf
     # You Can edit the argument here for httpx (-status-code -title -timeout 6 -silent)
-    ${_HTTPX} -l "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}" -silent -title -cl -sc -td -threads "${THREADS_HTTPX:-100}" -o "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPX}" </dev/null | sed -e 's/^/\t - /'
+    local RELAY=()
+    [[ -n "${DNS_RELAY}" && ${HTTPX_RELAY} == true ]] && RELAY=(-r "${DNS_RELAY}")
+    # After a complete probe only the hosts that answered
+    if [[ ${PROBE_DONE} == true ]]; then
+      sed 's/^https\?:\/\///' "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE}" | sort -u
+    else
+      cat "${PROBE_LIST}"
+    fi | ${_HTTPX} "${RELAY[@]}" -silent -title -cl -sc -td -threads "${THREADS_HTTPX:-100}" -o "${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPX}" | sed -e 's/^/\t - /'
   else
     echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Multiple probers using retryablehttp (httpx) "
     echo -e "---------------------------------------------\n"

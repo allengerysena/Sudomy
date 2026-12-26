@@ -392,6 +392,8 @@ _HTTPX=""
 while read -r _bin; do
   if "${_bin}" -version </dev/null 2>&1 | grep -q "Current Version"; then
     _HTTPX="${_bin}"
+    # An old version, like the one in lib/bin, finds nothing with the DNS relay
+    "${_bin}" -h </dev/null 2>&1 | grep -q -- "-duc" && HTTPX_RELAY=true
     break
   fi
 done < <(type -aP httpx)
@@ -683,10 +685,31 @@ else
   ARG_PARS_LIST
 fi
 
+START_DNS_RELAY
+
 trap ON_INTERRUPT INT
 
 ## Calling Plugin
 ## Configuration plugin on plugins/exec_[name_plugin]
+
+# DNS comes first, a subdomain without an address is not probed. PROBE_LIST has every
+# subdomain when dnsx does not run, DNSX_FILE has the addresses that dnsx found.
+PROBE_LIST="${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN}"
+DNSX_FILE=/dev/null
+
+# The check for Cloudflare needs the addresses that dnsx finds
+if [[ ${PLUGIN_DNSX} == true || ${PLUGIN_CFCHECK} == true ]]; then
+  source ${APP_DNSX}
+  RUN_STEP exec_dnsx
+fi
+
+# Ddetect virtualhost (several subdomains which resolve to single IP Address
+# resolve the collected subdomains to IP addresses, then classify them if several subdomains resolve to single IP addres
+if [[ ${PLUGIN_RESOLV_SD} == true ]]; then
+
+  source ${APP_RESOLVER}
+  RUN_STEP exec_resolver
+fi
 
 # Test the list of collected subdomains and probe for working http or https servers.
 # This feature uses a third-party tool, httprobe.
@@ -712,23 +735,10 @@ if [[ ${PLUGIN_PING_SWEEP} == true ]]; then
   RUN_STEP exec_pingsweep
 fi
 
-# Ddetect virtualhost (several subdomains which resolve to single IP Address
-# resolve the collected subdomains to IP addresses, then classify them if several subdomains resolve to single IP addres
-if [[ ${PLUGIN_RESOLV_SD} == true ]]; then
-
-  source ${APP_RESOLVER}
-  RUN_STEP exec_resolver
-fi
-
 # Get status codes, response from domain list
 if [[ ${PLUGIN_STATUS_CODE} == true ]]; then
   source ${APP_HTTPSTATUS}
   RUN_STEP exec_httpstatus
-fi
-
-if [[ ${PLUGIN_DNSX} == true ]]; then
-  source ${APP_DNSX}
-  RUN_STEP exec_dnsx
 fi
 
 # PLUGIN_CFCHECK=true
@@ -736,15 +746,8 @@ fi
 # Default running with plugin --dnsx
 
 if [[ ${PLUGIN_CFCHECK} == true ]]; then
-  if [[ ${PLUGIN_DNSX} == true ]]; then
-    source ${APP_CFCHECK}
-    RUN_STEP exec_cfcheck
-  else
-    source ${APP_DNSX}
-    source ${APP_CFCHECK}
-    RUN_STEP exec_dnsx
-    RUN_STEP exec_cfcheck
-  fi
+  source ${APP_CFCHECK}
+  RUN_STEP exec_cfcheck
 fi
 
 # Port scanning with top-ports using nmap from domain list

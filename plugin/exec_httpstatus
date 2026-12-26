@@ -86,11 +86,15 @@ function exec_httpstatus() {
 	# THREADS_STATUS_CODE requests run at the same time, a result is shown as soon as it is known.
 	# The time limit is for a server that accepts the connection but never finishes the answer.
 	# Ctrl+C stops the requests, the loop still saves the results it already got
-	xargs -r -d '\n' -P "${THREADS_STATUS_CODE:-50}" -I {} \
-		curl --write-out '%{http_code} {}\n' --silent --connect-timeout 10 --max-time 30 --output /dev/null {} \
-		<${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} 2>/dev/null | {
+	# curl gets the addresses that dnsx found (--resolve), without another DNS question
+	awk -v f="${DNSX_FILE}" 'BEGIN { while ((getline line <f) > 0) { split(line, a, " "); ip[a[1]] = ip[a[1]] (ip[a[1]] ? "," : "") a[2] } }
+		{ host = $0; sub(/^https?:\/\//, "", host); port = /^https/ ? 443 : 80
+		  print (ip[host] ? host ":" port ":" ip[host] : "-" host ":" port); print }' ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} 2>/dev/null |
+	xargs -r -d '\n' -n 2 -P "${THREADS_STATUS_CODE:-50}" \
+		curl --write-out '%{http_code} %{url_effective}\n' --silent --connect-timeout 10 --max-time 30 --output /dev/null --resolve 2>/dev/null | {
 	trap '' INT
 	while read -r RESPONSE SUB_CODE_CHECK; do
+		SUB_CODE_CHECK=${SUB_CODE_CHECK%/}
 		if [[ ${RESPONSE} == 000 ]]; then
 			INFO="Not-responding"
 			echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}[${BOLD}${RESPONSE}${RESET}]\t ${SUB_CODE_CHECK} ${RESET}"

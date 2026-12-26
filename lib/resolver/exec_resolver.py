@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import re
 import signal
 import sys
@@ -44,8 +45,12 @@ def write_domain_ip(domain):
         ip_addr = str(domain).split(" ")[1]
         fh.writelines(f"{domain_name} {ip_addr}\n")
 
+# "address:port" of the DNS relay, empty when it is not running
+relay = os.environ.get("DNS_RELAY", "").split(":")
+SERVERS, OPTIONS = ([relay[0]], ["-p", relay[1]]) if len(relay) == 2 else (["1.1.1.1", "1.0.0.1"], [])
+
 def resolver(domain):
-    resolve = pydig.Resolver(executable='/usr/bin/dig', nameservers=['1.1.1.1', '1.0.0.1'], additional_args=['+time=10'])
+    resolve = pydig.Resolver(executable='/usr/bin/dig', nameservers=SERVERS, additional_args=['+time=10'] + OPTIONS)
     ips = validate_ips(resolve.query(domain, 'A'))
     return f"{domain} {ips[0] if ips else ''}"
 

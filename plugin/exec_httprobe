@@ -11,12 +11,19 @@
 #-------------------------------------------------------------#
 
 function exec_httprobe() {
-   which ${_HTTPROBE} >/dev/null
+   local COUNT PROBE=(${_HTTPROBE})
+   # httpx can use the DNS relay, httprobe misses live hosts when a router drops its DNS questions
+   if [[ -n "${DNS_RELAY}" && ${HTTPX_RELAY} == true ]]; then
+      PROBE=(${_HTTPX} -silent -nc -nf -timeout 10 -threads "${THREADS_PROBE:-1000}" -r "${DNS_RELAY}")
+   fi
+   which ${PROBE[0]} >/dev/null
    if [[ "$?" -eq "0" ]]; then
       echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Probe subdomain for working on http/https   "
       echo -e "---------------------------------------------\n"
       # Print and save every result as soon as it is known
-      cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} | ${_HTTPROBE} | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | sed -e 's/^/\t - /'
+      cat ${PROBE_LIST} | "${PROBE[@]}" | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | sed -e 's/^/\t - /'
+      # Then the httpx step only needs the hosts that answered
+      [[ ${SKIP} != true && ${#PROBE[@]} -gt 1 ]] && PROBE_DONE=true
       COUNT=$(cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_HTTPROBE} | wc -l)
       echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Total ${RESET}${DPADDING}\t\t[${GREEN}${COUNT}${RESET}]\n"
       #cat ${OUT_GOBUSTER} | awk '{print $2}' > ${RESULT_GOBUSTER} ; rm -rf ${OUT_GOBUSTER}

@@ -16,18 +16,30 @@ function exec_dnsx() {
         echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Perform multiple dns queries (dnsx) "
         echo -e "---------------------------------------------\n"
 
-        # Default Thread 50
-        # You Can edit the argument here for dnsx here
         echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute ${RESET}\n"
-        # Output: "subdomain ip", one line for each A record
+        # Without the relay more than 50 threads only loses more answers
+        local THREADS=50 IPV6="" DIR="${OUT}/${DOMAIN}/${DATE_LOG}"
+        [[ -n "${DNS_RELAY}" ]] && THREADS="${THREADS_DNSX:-500}"
+        [[ -n "$(ip -6 route show default 2>/dev/null)" ]] && IPV6="-aaaa"
+        # The filter prints "subdomain ip", one line for each A record, and "subdomain -" when the DNS server
+        # says that there is no address. A name without any answer is left out, it can still be alive.
         # Without </dev/null dnsx waits for stdin when it is not a terminal (cron, CI, pipe)
         # Every result is shown when it is found, on Ctrl+C the filter still saves what dnsx sent
-        ${_DNSX} -l ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_SUBDOMAIN} -t 50 -a -resp -silent </dev/null | {
+        ${_DNSX} -l ${DIR}/${RESULT_SUBDOMAIN} -t ${THREADS} ${DNS_RELAY:+-r ${DNS_RELAY}} -a ${IPV6} -resp -json \
+            -rcode noerror,nxdomain,servfail,refused -silent </dev/null | {
             trap '' INT
-            sed -u -r 's/\x1B\[[0-9;]*m//g; s/[][]//g; s/\s+$//; s/\s.*\s/ /' |
-                tee ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | sed -u -e 's/^/\t - /'
-            sort -u -o ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX}
+            jq --unbuffered -rR 'fromjson? | .host as $name | if (.a | length) > 0 then .a[] | "\($name) \(.)"
+                elif (.status_code == "NOERROR" or .status_code == "NXDOMAIN") and (.aaaa | length) == 0 then "\($name) -"
+                else empty end' | tee ${DIR}/${RESULT_DNSX} | sed -u -e '/ -$/d' -e 's/^/\t - /'
+            # The names that are worth a probe: everything but the ones without an address
+            sed -n 's/ -$//p' ${DIR}/${RESULT_DNSX} | sort -u | comm -23 <(sort -u ${DIR}/${RESULT_SUBDOMAIN}) - >${DIR}/${RESULT_PROBE_LIST}
+            sed -i '/ -$/d' ${DIR}/${RESULT_DNSX}
+            sort -u -o ${DIR}/${RESULT_DNSX} ${DIR}/${RESULT_DNSX}
         }
+        DNSX_FILE="${DIR}/${RESULT_DNSX}"
+        PROBE_LIST="${DIR}/${RESULT_PROBE_LIST}"
+        echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}With an IP address${RESET}${DPADDING}\t[${GREEN}$(cut -d' ' -f1 ${DNSX_FILE} | uniq | wc -l)${RESET}]"
+        echo -e "${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}No address, not probed${RESET}${DPADDING}\t[${GREEN}$(($(wc -l <${DIR}/${RESULT_SUBDOMAIN}) - $(wc -l <${PROBE_LIST})))${RESET}]"
 
         # Extract IP Resolver
         cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_DNSX} | awk '{print $2}' >>${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER}

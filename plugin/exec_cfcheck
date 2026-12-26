@@ -11,13 +11,20 @@
 #-------------------------------------------------------------#
 
 function exec_cfcheck() {
-       which ${_CFCHECK} >/dev/null
+       # The ranges of Cloudflare, cf-check downloads them again for every address
+       local RANGES
+       RANGES=$(curl -s --max-time 15 https://www.cloudflare.com/ips-v4 | grep -E '^[0-9.]+/[0-9]+$')
+       which ${_CFCHECK} >/dev/null || [[ -n "${RANGES}" ]]
        if [[ "$?" -eq "0" ]]; then
               echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Check an IP is Owned by Cloudflare "
               echo -e "---------------------------------------------\n"
               echo -e "\n${PADDING}${YELLOW}${PADDING}⍥${PADDING}${RESET}Execute ${RESET}\n"
 
-              cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} | ${_CFCHECK} -d | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK} | sed -e 's/^/\t - /'
+              if [[ -n "${RANGES}" ]]; then
+                     python3 lib/cf_check/cf_check.py ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} "${RANGES}"
+              else
+                     cat ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_IP_RESOLVER} | ${_CFCHECK} -d
+              fi | tee -i ${OUT}/${DOMAIN}/${DATE_LOG}/${RESULT_CFCHECK} | sed -e 's/^/\t - /'
        else
               echo -e "\n${BOLD}[${LGREEN}+${RESET}${BOLD}]${RESET} Check an IP is Owned by Cloudflare  "
               echo -e "---------------------------------------------\n"
